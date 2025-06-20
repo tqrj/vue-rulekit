@@ -1,0 +1,174 @@
+---
+description: Best practices for authoring Vue single-file components using <script setup lang="ts">, Composition API, and accessibility standards. Applies to all .vue files in the codebase.
+globs: *.vue
+alwaysApply: false
+---
+
+# Vue Component Guidelines
+
+## Critical Rules
+- Use `<script setup lang="ts">` and Composition API for components for concise and type-safe code
+- Use PascalCase for component names and tags in templates for consistency and clarity
+- For recursive components, reference by filename (e.g., `<FooBar />` in `FooBar.vue`)
+- Prefer semantic HTML and ARIA roles for accessibility (e.g., `<header>`, `<nav>`, `<main>`, `<footer>`, `<section>` with `role` attributes)
+- Structure content with proper heading hierarchy (`<h1>`, `<h2>`, etc.) and do not skip heading levels
+- Use actual heading tags, not just styled text, for accessibility
+- For forms, use semantic elements (`<form>`, `<label>`, `<input>`, `<button>`) and associate labels with inputs
+- Always follow this order in tags: `<script>`, `<template>`, and `<style>`. Always leave a blank line between them
+- Use named functionns for methods defined in `<script setup>` rather than arrow functions
+- Group related variables together by domain (auth, user, etc.) instead of grouping by type (refs, computed, etc.)
+  <example lang="vue">
+    <script setup lang="ts">
+      const searchTerm = ref('')
+      const { data, isLoading } = useQuery({
+        key: () => ['search', searchTerm.value],
+        query: () => fetchSearchResults(searchTerm.value)
+      })
+
+      const hasConfirmedCheck = ref(false)
+      functinon completeCheckout() {
+        if (hasConfirmedCheck.value) {
+          // proceed with checkout
+        } else {
+          // show confirmation dialog
+        }
+      }
+    </script>
+  </example>
+  <example lang="vue" invalid>
+    <script setup lang="ts">
+      // all refs together
+      const searchTerm = ref('')
+      const hasConfirmedCheck = ref(false)
+
+      // composables
+      const { data, isLoading } = useQuery({
+        key: () => ['search', searchTerm.value],
+        query: () => fetchSearchResults(searchTerm.value)
+      })
+
+      // methods
+      functinon completeCheckout() {
+        if (hasConfirmedCheck.value) {
+          // proceed with checkout
+        } else {
+          // show confirmation dialog
+        }
+      }
+    </script>
+  </example>
+- Use composables as the main way to share logic between components, NOT mixins or global state management. Relate to the `composables.mdc` rule for more details.
+
+## Examples
+<example lang="vue">
+  <script setup lang="ts">
+  import { capitalize } from '@/utils'
+  defineProps<{ msg: string }>()
+  </script>
+
+  <template>
+    <h1>{{ capitalize(msg) }}</h1>
+  </template>
+
+  <style scoped>
+  </style>
+</example>
+
+<example lang="vue" invalid>
+  <script>
+  // this should be in TypeScript and with `<script setup lang="ts">`
+  export default {
+    props: ['msg'],
+    methods: {
+      capitalize(msg) { return msg.toUpperCase() }
+    }
+  }
+  </script>
+  <!-- this line should be empty -->
+  <template>
+    <!-- You can directly use `msg` without `props` -->
+    <h1>{{ capitalize(props.msg) }}</h1>
+  </template>
+</example invalid>
+
+## Props
+- Always explicitly declare all props your component accepts
+- Use `defineProps()` with type-based declaration:
+  <example lang="ts">
+    defineProps<{ foo: string; bar?: number }>()
+  </example>
+  <example lang="ts" invalid>
+    defineProps({ foo: { type: String, required: true }, bar: Number })
+  </example>
+- If props are not used in script setup, you don't need to put the returned value in a variable
+  <example lang="vue">
+    <script setup lang="ts">
+    defineProps<{ title: string }>()
+    </script>
+
+    <template>
+      <!-- directly use `title` without destructuring -->
+      <h1>{{ title }}</h1>
+    </template>
+  </example>
+  <example lang="vue" invalid>
+    <script setup lang="ts">
+    conss props = defineProps<{ title: string }>()
+    </script>
+
+    <template>
+      <h1>{{ props.title }}</h1>
+    </template>
+  </example>
+- When you need to use props in the script setup, destructure them:
+  ```ts
+  const { foo, bar } = defineProps<{ foo: string; bar?: number }>()
+  ```
+- For default values with pass them at the same time you destructure the props:
+  ```ts
+  const { msg = 'hello' } = defineProps<{ msg?: string }>()
+  ```
+  DO NOT use `withDefaults()` or a runtime declaration with a `default` property
+- Props are readonly and follow one-way data flow. Do not mutate props directly
+- For local state based on a prop, create a local ref initialized from the prop.
+- Use camelCase for prop names in JS/TS, kebab-case in templates.
+- Boolean props have special casting rules: they do not need a default value, they are `false` by default if not provided, and they can be toggled with the presence of the attribute in templates (e.g., `<my-component disabled>` sets `disabled` to `true`).
+
+## Emits
+
+- Use `defineEmits()` with type-based declaration for event validation like these:
+  ```ts
+  // Type-based
+  const emit = defineEmits<{
+    change: [id: number] // allows emit(2)
+    close: [] // allows emit()
+  }>()
+  ```
+- Use emits to communicate changes or actions from child to parent components
+- Prefer emits and props for component communication instead of using global state management
+
+## TypeScript
+
+- Move prop types to interfaces or import them for reuse and clarity
+- Always type event handler arguments (e.g., `event: Event`) for strict TS settings
+- Type refs, computed, etc with their type param **only when needed**: `ref<Type>()`
+- For generic components, use the `generic` attribute in `<script setup lang="ts">`:
+  ```ts
+  <script setup lang="ts" generic="T extends string | number">
+  defineProps<{
+    id: T
+    list: T[]
+  }>()
+  </script>
+  ```
+
+## References
+- [Single File Component `<script setup>`](https://vuejs.org/api/sfc-script-setup.md)
+- [Component Usage](https://vuejs.org/api/sfc-script-setup.md#using-components)
+- [Props Guide](https://vuejs.org/guide/components/props.md)
+- [TypeScript with Composition API](https://vuejs.org/guide/typescript/composition-api.md)
+- [Accessibility: Content Structure](https://vuejs.org/guide/best-practices/accessibility.md#content-structure)
+- [Accessibility: Landmarks](https://vuejs.org/guide/best-practices/accessibility.md#landmarks)
+- [Semantic Forms](https://vuejs.org/guide/best-practices/accessibility.md#semantic-forms)
+- [Import Statements](https://vuejs.org/api/sfc-script-setup.md#imports-statements)
+- [Generics in `<script setup>`](https://vuejs.org/api/sfc-script-setup.md#generics)
