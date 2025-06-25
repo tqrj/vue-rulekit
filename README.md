@@ -22,10 +22,10 @@ But has some limitations:
 - 👎 You need to copy the rules to each project
 - 👎 You need to keep the rules updated manually each time you update RuleKit
 
-Directly copy the `agent-assets` folder to your project and rename it to `.cursor`:
+Directly copy the `project` folder to your project and rename it to `.cursor`:
 
 ```bash
-cp -r agent-assets ~/my-project/.cursor
+cp -r project ~/my-project/.cursor
 ```
 
 ### Linking the rules
@@ -43,7 +43,7 @@ But has some limitations:
 
 ```bash
 cd ~/my-project
-ln -s <absolute-path-to-vue-rulekit>/agent-assets .cursor
+ln -s <absolute-path-to-vue-rulekit>/project .cursor
 ```
 
 Example:
@@ -52,5 +52,5 @@ If I want to add the rules to a project called `rulekit-landing` in my home dire
 
 ```bash
 cd ~/rulekit-landing
-ln -s ~/vue-rulekit/agent-assets .cursor
+ln -s ~/vue-rulekit/project .cursor
 ```
