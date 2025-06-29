@@ -1,12 +1,14 @@
 # Vue.js RuleKit
 
->
+> Vibe code Vue applications with confidence 🧑‍💻
 
 ## Installation
 
+### Setup
+
 To keep things simple and adaptable, you have direct access to all the rules. You can either copy or link them.
 
-### Copying the rules
+#### Copying the rules
 
 > [!TIP]
 > Since RuleKit is still in early access, it is recommended to copy the rules to your project instead of linking them.
@@ -28,7 +30,7 @@ Directly copy the `project` folder to your project and rename it to `.cursor`:
 cp -r project ~/my-project/.cursor
 ```
 
-### Linking the rules
+#### Linking the rules
 
 This version allows you to:
 
@@ -54,3 +56,9 @@ If I want to add the rules to a project called `rulekit-landing` in my home dire
 cd ~/rulekit-landing
 ln -s ~/vue-rulekit/project .cursor
 ```
+
+- Upcoming support for Claude
+
+## Roadmap
+
+-
