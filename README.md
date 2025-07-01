@@ -57,8 +57,24 @@ cd ~/rulekit-landing
 ln -s ~/vue-rulekit/project .cursor
 ```
 
-- Upcoming support for Claude
+## Recommended tools
+
+### MCP servers
+
+Add the following MCP servers globally so they can be used in all your projects:
+
+- **Playwright**: Browser automation for visual testing and UI interactions
+
+  ```sh
+  # claude code
+  claude mcp add 'playwright' npx @playwright/mcp@latest
+  ```
+
 
 ## Roadmap
 
--
+- [ ] Nuxt Best Practices
+- [ ] Support for Cursor (It's currently possible to ask Cursor to migrate the rules for you)
+- [ ] Testing Components best practices
+- [ ] VueUse most used composables
+
