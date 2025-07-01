@@ -83,6 +83,12 @@ Add the following MCP servers globally so they can be used in all your projects:
   claude mcp add 'playwright' npx @playwright/mcp@latest
   ```
 
+## Resources
+
+Here are some resources I recommend you to check out **and fully read** (no AI summaries, please):
+
+- [Claude best practices](https://www.anthropic.com/engineering/claude-code-best-practices): This will give you a good understanding on how to organize rules for Claude Code, how to add custom commands, and how to improve your prompts.
+
 ## Roadmap
 
 - [ ] Nuxt Best Practices
