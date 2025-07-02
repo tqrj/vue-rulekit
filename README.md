@@ -4,6 +4,12 @@
 
 ## Installation
 
+For an optimal experience, please follow the steps below to set up Vue RuleKit in your project.
+
+1. [Setup](#setup)
+2. [Initialize the project](#initializate-the-project)
+3. [Recommended tools](#recommended-tools)
+
 ### Setup
 
 To keep things simple and adaptable, you have direct access to all the rules. You can either copy or link them.
@@ -25,7 +31,7 @@ But has some limitations:
 - 👎 You need to copy the rules to each project
 - 👎 You need to keep the rules updated manually each time you update RuleKit
 
-Directly copy the `project/*` files to your project:
+Directly copy the `PROJECT/*` files to your project:
 
 ```bash
 cp -r PROJECT/* ~/my-project/
@@ -33,7 +39,10 @@ cp -r PROJECT/* ~/my-project/
 
 This assumes you have the same folder structure as the repository. Adapt the files after copying if needed, **you can even ask Claude/Cursor/Copilot to move them for you**.
 
-#### Linking the rules
+<details>
+  <summary>
+    <h4>Linking the rules</h4>
+  </summary>
 
 **Not recommended except for testing purposes.**
 
@@ -62,6 +71,8 @@ If I want to add the rules to a project called `rulekit-landing` in my home dire
 ```bash
 ln -s ~/vue-rulekit/PROJECT/.claude ~/rulekit-landing/.claude
 ```
+
+</details>
 
 ## Recommended tools
 
