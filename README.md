@@ -105,7 +105,7 @@ Here are some resources I recommend you to check out **and fully read** (no AI s
 
 - [x] Vue Components best practices
 - [ ] Composables Best practices
-- [ ] Vue Router + file based routing best practices
+- [x] Vue Router + file based routing best practices
 - [ ] Support for Cursor (It's currently possible to ask Cursor to migrate the rules for you)
 - [ ] Pinia Colada best practices
 - [ ] Nuxt Best Practices
