@@ -93,6 +93,8 @@ Add the following MCP servers globally so they can be used in all your projects:
   claude mcp add --scope user 'playwright' npx @playwright/mcp@latest
   ```
 
+See [documentation](https://docs.anthropic.com/en/docs/claude-code/mcp) for more information.
+
 ## Resources
 
 Here are some resources I recommend you to check out **and fully read** (no AI summaries, please):
