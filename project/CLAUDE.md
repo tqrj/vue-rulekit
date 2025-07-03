@@ -46,6 +46,7 @@ Examples:
 - `pnpm run build`: bundles the project for production
 - `pnpm run test`: runs all tests
 - `pnpm exec vitest run <test-files>`: runs one or multiple specific test files
+  - add `--coverage` to check missing test coverage
 
 </rk:project-commands>
 
