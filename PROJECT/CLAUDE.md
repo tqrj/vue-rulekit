@@ -14,6 +14,7 @@ EXAMPLE: A modern and fast (rolldown + oxc based) Vue 3 starter template with Ty
 - DO NOT hard code colors, use Tailwind's color system
 - ONLY add meaningful comments that explain why something is done, not what it does
 - Dev server is already running on `http://localhost:5173` with HMR enabled. NEVER launch it yourself
+- ALWAYS use named functions when declaring methods, use arrow functions only for callbacks
 
 ## Project Structure
 
@@ -104,4 +105,3 @@ You have these MCP servers configured globally:
 - **Playwright**: Browser automation for visual testing and UI interactions. Use this server when testing UI changes (Playwright can navigate, screenshot, and interact)
 
 Note: These are user-level servers available in all your projects.
-
