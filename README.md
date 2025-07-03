@@ -90,7 +90,7 @@ Add the following MCP servers globally so they can be used in all your projects:
 
   ```sh
   # claude code
-  claude mcp add 'playwright' npx @playwright/mcp@latest
+  claude mcp add --scope user 'playwright' npx @playwright/mcp@latest
   ```
 
 ## Resources
@@ -101,7 +101,11 @@ Here are some resources I recommend you to check out **and fully read** (no AI s
 
 ## Roadmap
 
-- [ ] Nuxt Best Practices
+- [x] Vue Components best practices
+- [ ] Composables Best practices
+- [ ] Vue Router + file based routing best practices
 - [ ] Support for Cursor (It's currently possible to ask Cursor to migrate the rules for you)
-- [ ] Testing Components best practices
+- [ ] Pinia Colada best practices
+- [ ] Nuxt Best Practices
+- [x] Testing Components best practices
 - [ ] VueUse most used composables
