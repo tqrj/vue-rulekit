@@ -15,6 +15,7 @@ EXAMPLE: A modern and fast (rolldown + oxc based) Vue 3 starter template with Ty
 - ONLY add meaningful comments that explain why something is done, not what it does
 - Dev server is already running on `http://localhost:5173` with HMR enabled. NEVER launch it yourself
 - ALWAYS use named functions when declaring methods, use arrow functions only for callbacks
+- ALWAYS prefer named exports over default exports
 
 ## Project Structure
 
