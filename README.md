@@ -12,24 +12,9 @@ For an optimal experience, please follow the steps below to set up Vue RuleKit i
 
 ### Setup
 
-To keep things simple and adaptable, you have direct access to all the rules. You can either copy or link them.
+To keep things simple and adaptable, you have **direct access to all the markdown files**. You should copy the rules to your project and adapt them as needed.
 
 #### Copying the rules
-
-> [!TIP]
-> Since RuleKit is still in early access, **it is recommended to copy** the rules to your project instead of linking them.
-> This will make your life easier while RuleKit evolves and it's also much easier to setup and to commit them to git.
-
-This version allows you to:
-
-- 👍 Modify the rules directly in your project
-- 👍 Share them with your teammates who **also purchased RuleKit**
-- 👍 Copy with one single command
-
-But has some limitations:
-
-- 👎 You need to copy the rules to each project
-- 👎 You need to keep the rules updated manually each time you update RuleKit
 
 Directly copy the `PROJECT/*` files to your project:
 
@@ -38,6 +23,10 @@ cp -r PROJECT/* ~/my-project/
 ```
 
 This assumes you have the same folder structure as the repository. Adapt the files after copying if needed, **you can even ask Claude/Cursor/Copilot to move them for you**.
+
+‼️ Important: Fill the name and description of your project in the root `CLAUDE.md` file. Then adapt any convention that you don't like.
+
+Copy global commands too, see inside `HOME/README.md` and follow the instructions there.
 
 <details>
   <summary>
@@ -58,6 +47,16 @@ But has some limitations:
 - 👎 All team members need to have the same linked folder
 - 👎 Requires absolute paths for symbolic links
 - 👎 Cannot be committed to git
+
+If you compare it to copying:
+
+- 👍 Modify the rules directly in your project
+- 👍 Share them with your teammates who **also purchased RuleKit**
+- 👍 Copy with one single command
+- 👎 You need to copy the rules to each project
+- 👎 You need to keep the rules updated manually each time you update RuleKit
+
+It's much safer to just copy the files and move them to match your project structure.
 
 ```bash
 cd ~/my-project
