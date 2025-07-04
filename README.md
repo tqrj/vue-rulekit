@@ -25,9 +25,14 @@ Directly copy the `PROJECT/*` files to your project:
 cp -r PROJECT/* ~/my-project/
 ```
 
-This assumes you have the same folder structure as the repository. Adapt the files after copying if needed, **you can even ask Claude/Cursor/Copilot to move them for you**.
+This assumes you have the same folder structure as the repository. Adapt the files after copying if needed, **you can even ask Claude/Cursor/Copilot to move them for you**. Depending on what's your agent, you can delete other files.
 
-‼️ Important: Fill the name and description of your project in the root `CLAUDE.md` file. Then adapt any convention that you don't like.
+- Claude Code: keep `.claude/` and `CLAUDE.md` files
+- Cursor: keep `.cursor/`
+- Other agents: Rename `CLAUDE.md` to `AGENTS.md`
+
+> [!TIP]
+> **Fill the name and description** of your project in the root `.cursor/rules/global.mdc`/`CLAUDE.md`/`AGENTS.md` file. This is something you _have to do_ and it's better if you do it manually. Depending on your team's workflow, add any project-specific workflow like creating PRs, using a specific MCP server, etc.
 
 Copy global commands too, see inside `HOME/README.md` and follow the instructions there.
 
