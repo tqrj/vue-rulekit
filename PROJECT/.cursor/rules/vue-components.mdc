@@ -4,8 +4,6 @@ globs: **/*.vue
 alwaysApply: false
 ---
 
-# Vue Components Best Practices
-
 - Name files consistently using PascalCase (`UserProfile.vue`) OR kebab-case (`user-profile.vue`)
 - ALWAYS use PascalCase for component names in source code
 - Compose names from the most general to the most specific: `SearchButtonClear.vue` not `ClearSearchButton.vue`
