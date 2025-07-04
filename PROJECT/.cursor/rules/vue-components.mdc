@@ -1,5 +1,5 @@
 ---
-description: Rules for Vue Components
+description: Best practices for Vue components
 globs: **/*.vue
 alwaysApply: false
 ---
