@@ -12,6 +12,9 @@ For an optimal experience, please follow the steps below to set up Vue RuleKit i
 
 ### Setup
 
+- `./HOME` contains files that can be added globally (to user settings) like Claude Code commands. It refers to `~/` or `$HOME`.
+- `./PROJECT` contains files that can be copied to your project, like rules.
+
 To keep things simple and adaptable, you have **direct access to all the markdown files**. You should copy the rules to your project and adapt them as needed.
 
 #### Copying the rules
