@@ -1,6 +1,6 @@
 # PROJECT NAME
 
-[Add project description here - what it does, key features, etc.]
+**THE USER MUST REPLACE THIS SECTION WITH THEIR OWN PROJECT NAME AND DESCRIPTION.**
 
 EXAMPLE: A modern and fast (rolldown + oxc based) Vue 3 starter template with TypeScript, file-based type safe routing, data fetching, state management, and comprehensive tooling.
 
