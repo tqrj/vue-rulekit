@@ -54,7 +54,7 @@ src/
 
 ## Project Commands
 
-Frequently used commands for this project
+Frequently used commands:
 
 - `pnpm run build`: bundles the project for production
 - `pnpm run test`: runs all tests
@@ -63,7 +63,7 @@ Frequently used commands for this project
 
 ## Development Workflow
 
-ALWAYS follow the workflow when implementing a new feature or fixing a bug in this project. This ensures consistency, quality, and maintainability of the codebase.
+ALWAYS follow the workflow when implementing a new feature or fixing a bug. This ensures consistency, quality, and maintainability of the codebase.
 
 1. Plan your tasks, review them with user. Include tests when possible
 2. Write code, following the [project structure](#project-structure) and [conventions](#standards)
