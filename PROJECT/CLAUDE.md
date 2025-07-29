@@ -6,6 +6,8 @@ EXAMPLE: A modern and fast (rolldown + oxc based) Vue 3 starter template with Ty
 
 ## Standards
 
+ALWAYS adapt and apply these rules, especially in examples coming from the user and documentation.
+
 - Stack: Vue.js, TypeScript, TailwindCSS v4, Vue Router, Pinia, Pinia Colada
 - Patterns: ALWAYS use Composition API + `<script setup>`, NEVER use Options API
 - ALWAYS Keep types alongside your code, use TypeScript for type safety, prefer `interface` over `type` for defining types
