@@ -182,6 +182,7 @@ See [documentation](https://docs.anthropic.com/en/docs/claude-code/mcp) for more
 Here are some resources I recommend you to check out **and fully read** (no AI summaries, please):
 
 - [Claude best practices](https://www.anthropic.com/engineering/claude-code-best-practices): This will give you a good understanding on how to organize rules for Claude Code, how to add custom commands, and how to improve your prompts.
+- Use `/clear` often, the larger the context, the more likely agents will hallucinate or stop following the rules. **Split your tasks into smaller ones** to get better results.
 
 ## Roadmap
 
