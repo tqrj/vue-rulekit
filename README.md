@@ -81,6 +81,23 @@ ln -s ~/vue-rulekit/PROJECT/.claude ~/rulekit-landing/.claude
 
 </details>
 
+<details>
+  <summary>
+    <h3>Copilot</h4>
+  </summary>
+
+For Copilot, you need to copy the files according to the [Copilot documentation](https://code.visualstudio.com/docs/copilot/copilot-customization). **Last time I tested (29/07/2025), VS Code doesn't automatically include relevant instructions based on `applyTo`**, so I will recommend not to rely on those and manually include the instructions in the context with `#` when needed.
+
+Right now, the best way is to copy the root `CLAUDE.md` file to `.github/copilot-instructions.md` and append any often relevant rules to it. It does increase the global context, so only add things you think are often relevant.
+
+```sh
+# in your project root
+cp PROJECT/CLAUDE.md .github/copilot-instructions.md
+```
+
+</details>
+
+
 ## Initialize the project
 
 This step is very important, take the time to read the instructions files and **adapt them to your project**. Add a title relevant to your project, a description, specific instructions, etc.
@@ -120,7 +137,7 @@ Here are some resources I recommend you to check out **and fully read** (no AI s
 - [x] Vue Components best practices
 - [ ] Composables Best practices
 - [x] Vue Router + file based routing best practices
-- [ ] Support for Cursor (It's currently possible to ask Cursor to migrate the rules for you)
+- [x] Support for Cursor (It's currently possible to ask Cursor to migrate the rules for you)
 - [ ] Pinia Colada best practices
 - [ ] Nuxt Best Practices
 - [x] Testing Components best practices
