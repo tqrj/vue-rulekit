@@ -88,14 +88,43 @@ ln -s ~/vue-rulekit/PROJECT/.claude ~/rulekit-landing/.claude
     <h4>Copilot</h4>
   </summary>
 
-For Copilot, you need to copy the files according to the [Copilot documentation](https://code.visualstudio.com/docs/copilot/copilot-customization). **Last time I tested (29/07/2025), VS Code doesn't automatically include relevant instructions based on `applyTo`**, so I will recommend not to rely on those and manually include the instructions in the context with `#` when needed.
+For Copilot, you need to copy the files according to the [Copilot documentation](https://code.visualstudio.com/docs/copilot/copilot-customization). Use this automated script to set up all instruction files with proper frontmatter and structure:
 
-Right now, the best way is to copy the root `CLAUDE.md` file to `.github/copilot-instructions.md` and append any often relevant rules to it. It does increase the global context, so only add things you think are often relevant.
+```bash
+# Set path to vue-rulekit (adjust this path to where you cloned vue-rulekit)
+RULEKIT_PATH="$HOME/vue-rulekit"
 
-```sh
-# in your project root
-cp PROJECT/CLAUDE.md .github/copilot-instructions.md
+# Create .github/instructions directory structure
+mkdir -p .github/instructions
+
+# Copy main project rules (no frontmatter needed for main instructions)
+cp "$RULEKIT_PATH/PROJECT/CLAUDE.md" .github/copilot-instructions.md
+
+# Auto-discover and copy all domain-specific CLAUDE.md files
+find "$RULEKIT_PATH/PROJECT/src" -name "CLAUDE.md" | while read -r file; do
+  # Extract directory name (components, composables, pages, etc.)
+  dir_name=$(basename "$(dirname "$file")")
+
+  # Create appropriate instruction file with frontmatter
+  cat > ".github/instructions/vue-${dir_name}.md" << EOF
+---
+description: Vue.js ${dir_name} patterns and best practices
+applyTo: "**/${dir_name}/**/*"
+---
+$(cat "$file")
+EOF
+done
 ```
+
+**Setup steps:**
+
+1. Adjust `RULEKIT_PATH` to point to where you cloned this repository
+2. Run the script from your project root directory
+3. Edit `.github/copilot-instructions.md` to add your project name and description
+
+The script automatically creates instruction files with proper frontmatter for all Vue.js domains and uses `applyTo` patterns for targeted application.
+
+**Note:** Based on testing (29/07/2025), VS Code doesn't automatically include relevant instructions based on `applyTo`, so you may need to manually reference specific instruction files in Copilot chat using `#` when needed.
 
 </details>
 
