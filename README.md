@@ -7,7 +7,7 @@
 For an optimal experience, please follow the steps below to set up Vue RuleKit in your project.
 
 1. [Setup](#setup)
-2. [Initialize the project](#initializate-the-project)
+2. [Initialize the project](#initialize-the-project)
 3. [Recommended tools](#recommended-tools)
 
 ### Setup
@@ -80,6 +80,12 @@ ln -s ~/vue-rulekit/PROJECT/.claude ~/rulekit-landing/.claude
 ```
 
 </details>
+
+## Initialize the project
+
+This step is very important, take the time to read the instructions files and **adapt them to your project**. Add a title relevant to your project, a description, specific instructions, etc.
+
+You can ask an LLM to generate it and it will do it just fine with twice the amount of words. So if you do, make sure to review the generated content and **remove redundant information**.
 
 ## Recommended tools
 
