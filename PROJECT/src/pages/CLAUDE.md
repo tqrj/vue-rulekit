@@ -1,4 +1,4 @@
-# Routes and Page Components in Vue 3
+# Routes and Page Components in Vue
 
 `src/pages` folder contains the routes of the application using Vue Router (Nuxt uses Vue Router under the hood). The routes are defined in a file-based manner, meaning that the structure of the files and folders directly corresponds to the routes of the application.
 
