@@ -2,6 +2,8 @@
 
 This repository contains Vue.js development best practices and instructions templates that users copy to their projects and give to AI Agents. It's NOT a standard Vue.js application.
 
+ALWAYS communicate in a simple, straightforward manner, DO NOT hallucinate or treat the user as if they are always right.
+
 ## Repository Structure
 
 - **HOME/**: Global Claude Code configurations and commands meant to be copied to user's home directory (`~/.claude/`)

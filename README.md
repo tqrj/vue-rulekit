@@ -28,11 +28,11 @@ cp -r PROJECT/* ~/my-project/
 This assumes you have the same folder structure as the repository. Adapt the files after copying if needed, **you can even ask Claude/Cursor/Copilot to move them for you**. Depending on what's your agent, you can delete other files.
 
 - Claude Code: keep `.claude/` and `CLAUDE.md` files
-- Cursor: keep `.cursor/`
+- Others IDE (Cursor, VSCode Copilot): use the [instructions](#other-agents) below
 - Other agents: Rename `CLAUDE.md` to `AGENTS.md`
 
 > [!TIP]
-> **Fill the name and description** of your project in the root `.cursor/rules/global.mdc`/`CLAUDE.md`/`AGENTS.md` file. This is something you _have to do_ and it's better if you do it manually. Depending on your team's workflow, add any project-specific workflow like creating PRs, using a specific MCP server, etc.
+> **Fill the name and description** of your project in the root `CLAUDE.md`/`AGENTS.md` file. This is something you _have to do_ and it's better if you do it manually. Depending on your team's workflow, add any project-specific workflow like creating PRs, using a specific MCP server, etc.
 
 Copy global commands too, see inside `HOME/README.md` and follow the instructions there.
 
@@ -81,9 +81,11 @@ ln -s ~/vue-rulekit/PROJECT/.claude ~/rulekit-landing/.claude
 
 </details>
 
+### Other agents
+
 <details>
   <summary>
-    <h3>Copilot</h4>
+    <h4>Copilot</h4>
   </summary>
 
 For Copilot, you need to copy the files according to the [Copilot documentation](https://code.visualstudio.com/docs/copilot/copilot-customization). **Last time I tested (29/07/2025), VS Code doesn't automatically include relevant instructions based on `applyTo`**, so I will recommend not to rely on those and manually include the instructions in the context with `#` when needed.
@@ -97,6 +99,55 @@ cp PROJECT/CLAUDE.md .github/copilot-instructions.md
 
 </details>
 
+<details>
+  <summary>
+    <h4>Cursor</h4>
+  </summary>
+
+For Cursor, use this automated script to set up all rules with proper frontmatter and file structure:
+
+```bash
+# Set path to vue-rulekit (adjust this path to where you cloned vue-rulekit)
+RULEKIT_PATH="$HOME/vue-rulekit"
+
+# Create .cursor directory structure
+mkdir -p .cursor/rules
+
+# Copy main project rules
+cat > .cursor/rules/global.mdc << EOF
+---
+description: Vue.js project rules and standards
+alwaysApply: true
+---
+$(cat "$RULEKIT_PATH/PROJECT/CLAUDE.md")
+EOF
+
+# Auto-discover and copy all domain-specific CLAUDE.md files
+find "$RULEKIT_PATH/PROJECT/src" -name "CLAUDE.md" | while read -r file; do
+  # Extract directory name (components, composables, pages, etc.)
+  dir_name=$(basename "$(dirname "$file")")
+
+  # Create appropriate .mdc file with frontmatter
+  cat > ".cursor/rules/vue-${dir_name}.mdc" << EOF
+---
+description: Vue.js ${dir_name} patterns and best practices
+globs: ["**/${dir_name}/**/*"]
+alwaysApply: false
+---
+$(cat "$file")
+EOF
+done
+```
+
+**Setup steps:**
+
+1. Adjust `RULEKIT_PATH` to point to where you cloned this repository
+2. Run the script from your project root directory
+3. Edit `.cursor/rules/global.mdc` to add your project name and description
+
+The script automatically creates `.mdc` files with proper frontmatter for all Vue.js domains and uses glob patterns for smart rule application.
+
+</details>
 
 ## Initialize the project
 
@@ -137,7 +188,7 @@ Here are some resources I recommend you to check out **and fully read** (no AI s
 - [x] Vue Components best practices
 - [ ] Composables Best practices
 - [x] Vue Router + file based routing best practices
-- [x] Support for Cursor (It's currently possible to ask Cursor to migrate the rules for you)
+- [x] Support for Cursor
 - [ ] Pinia Colada best practices
 - [ ] Nuxt Best Practices
 - [x] Testing Components best practices
