@@ -1,0 +1,364 @@
+# Vue I18n 多语言支持规范
+
+## 安装和配置
+```bash
+# 安装 vue-i18n
+yarn add vue-i18n@9
+
+# 安装类型支持
+yarn add -D @types/node
+```
+
+## 基础配置
+```typescript
+// i18n/index.ts
+import { createI18n } from 'vue-i18n'
+import type { Locale } from 'vue-i18n'
+
+// 导入语言包
+import zhCN from './locales/zh-CN'
+import enUS from './locales/en-US'
+
+// 支持的语言列表
+export const SUPPORT_LOCALES = ['zh-CN', 'en-US'] as const
+export type SupportedLocale = typeof SUPPORT_LOCALES[number]
+
+// 默认语言
+const DEFAULT_LOCALE: SupportedLocale = 'zh-CN'
+
+// 获取浏览器语言
+const getBrowserLocale = (): SupportedLocale => {
+  const browserLocale = navigator.language
+  if (browserLocale.startsWith('zh')) {
+    return 'zh-CN'
+  }
+  return 'en-US'
+}
+
+// 获取存储的语言
+const getStoredLocale = (): SupportedLocale | null => {
+  const stored = localStorage.getItem('locale')
+  return stored && SUPPORT_LOCALES.includes(stored as SupportedLocale) 
+    ? stored as SupportedLocale 
+    : null
+}
+
+// 创建 i18n 实例
+const i18n = createI18n({
+  legacy: false, // 使用 Composition API 模式
+  locale: getStoredLocale() || getBrowserLocale() || DEFAULT_LOCALE,
+  fallbackLocale: DEFAULT_LOCALE,
+  messages: {
+    'zh-CN': zhCN,
+    'en-US': enUS
+  }
+})
+
+export default i18n
+```
+
+## 语言包定义
+```typescript
+// i18n/locales/zh-CN.ts
+export default {
+  common: {
+    confirm: '确认',
+    cancel: '取消',
+    save: '保存',
+    delete: '删除',
+    edit: '编辑',
+    search: '搜索',
+    loading: '加载中...',
+    noData: '暂无数据',
+    networkError: '网络错误',
+    serverError: '服务器错误'
+  },
+  nav: {
+    home: '首页',
+    profile: '个人中心',
+    settings: '设置',
+    about: '关于'
+  },
+  auth: {
+    login: '登录',
+    logout: '退出登录',
+    register: '注册',
+    username: '用户名',
+    password: '密码',
+    email: '邮箱',
+    phone: '手机号',
+    loginSuccess: '登录成功',
+    loginFailed: '登录失败',
+    logoutSuccess: '退出成功'
+  },
+  form: {
+    required: '此项为必填项',
+    invalidEmail: '邮箱格式不正确',
+    invalidPhone: '手机号格式不正确',
+    passwordMinLength: '密码至少6位',
+    passwordMismatch: '两次密码不一致'
+  },
+  message: {
+    saveSuccess: '保存成功',
+    deleteSuccess: '删除成功',
+    operationSuccess: '操作成功',
+    operationFailed: '操作失败',
+    confirmDelete: '确认删除吗？',
+    unsavedChanges: '有未保存的更改，确认离开吗？'
+  }
+}
+```
+
+```typescript
+// i18n/locales/en-US.ts
+export default {
+  common: {
+    confirm: 'Confirm',
+    cancel: 'Cancel',
+    save: 'Save',
+    delete: 'Delete',
+    edit: 'Edit',
+    search: 'Search',
+    loading: 'Loading...',
+    noData: 'No Data',
+    networkError: 'Network Error',
+    serverError: 'Server Error'
+  },
+  nav: {
+    home: 'Home',
+    profile: 'Profile',
+    settings: 'Settings',
+    about: 'About'
+  },
+  auth: {
+    login: 'Login',
+    logout: 'Logout',
+    register: 'Register',
+    username: 'Username',
+    password: 'Password',
+    email: 'Email',
+    phone: 'Phone',
+    loginSuccess: 'Login Success',
+    loginFailed: 'Login Failed',
+    logoutSuccess: 'Logout Success'
+  },
+  form: {
+    required: 'This field is required',
+    invalidEmail: 'Invalid email format',
+    invalidPhone: 'Invalid phone format',
+    passwordMinLength: 'Password must be at least 6 characters',
+    passwordMismatch: 'Passwords do not match'
+  },
+  message: {
+    saveSuccess: 'Save Success',
+    deleteSuccess: 'Delete Success',
+    operationSuccess: 'Operation Success',
+    operationFailed: 'Operation Failed',
+    confirmDelete: 'Are you sure to delete?',
+    unsavedChanges: 'You have unsaved changes, are you sure to leave?'
+  }
+}
+```
+
+## 主入口配置
+```typescript
+// main.ts
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import router from './router'
+import i18n from './i18n'
+import 'lib-flexible'
+import './style.css'
+import App from './App.vue'
+
+const app = createApp(App)
+const pinia = createPinia()
+
+app.use(pinia)
+app.use(router)
+app.use(i18n)
+app.mount('#app')
+```
+
+## 组件中使用
+```vue
+<template>
+  <div>
+    <!-- 使用 $t 函数 -->
+    <h1>{{ $t('nav.home') }}</h1>
+    
+    <!-- 使用 t 函数（Composition API） -->
+    <p>{{ t('common.loading') }}</p>
+    
+    <!-- 复数形式 -->
+    <p>{{ $tc('message.item', count) }}</p>
+    
+    <!-- 带参数 -->
+    <p>{{ $t('message.welcome', { name: userName }) }}</p>
+    
+    <!-- 语言切换 -->
+    <van-button @click="changeLocale('zh-CN')">中文</van-button>
+    <van-button @click="changeLocale('en-US')">English</van-button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { SupportedLocale } from '@/i18n'
+
+const { t, locale } = useI18n()
+const count = ref(5)
+const userName = ref('张三')
+
+// 切换语言
+const changeLocale = (newLocale: SupportedLocale) => {
+  locale.value = newLocale
+  localStorage.setItem('locale', newLocale)
+}
+</script>
+```
+
+## 路由中使用
+```typescript
+// router/index.ts
+import { createRouter, createWebHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
+
+const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    name: 'Home',
+    component: () => import('@/pages/Home.vue'),
+    meta: {
+      title: 'nav.home'
+    }
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('@/pages/Profile.vue'),
+    meta: {
+      title: 'nav.profile'
+    }
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+// 路由守卫 - 设置多语言标题
+router.beforeEach((to, _from, next) => {
+  const i18n = useI18n()
+  const titleKey = to.meta?.title as string
+  if (titleKey) {
+    document.title = i18n.t(titleKey)
+  }
+  next()
+})
+
+export default router
+```
+
+## Vant 组件多语言
+```typescript
+// i18n/vant-locale.ts
+import { Locale } from 'vant'
+import zhCN from 'vant/es/locale/lang/zh-CN'
+import enUS from 'vant/es/locale/lang/en-US'
+
+export const vantLocales = {
+  'zh-CN': zhCN,
+  'en-US': enUS
+}
+
+// 在组件中使用
+import { useI18n } from 'vue-i18n'
+import { Locale } from 'vant'
+import { vantLocales } from '@/i18n/vant-locale'
+
+const { locale } = useI18n()
+
+// 监听语言变化，更新 Vant 语言
+watch(locale, (newLocale) => {
+  Locale.use(newLocale, vantLocales[newLocale])
+})
+```
+
+## 类型定义
+```typescript
+// types/i18n.ts
+import type { DefineLocaleMessage } from 'vue-i18n'
+
+declare module 'vue-i18n' {
+  export interface DefineLocaleMessage {
+    common: {
+      confirm: string
+      cancel: string
+      save: string
+      delete: string
+      edit: string
+      search: string
+      loading: string
+      noData: string
+      networkError: string
+      serverError: string
+    }
+    nav: {
+      home: string
+      profile: string
+      settings: string
+      about: string
+    }
+    auth: {
+      login: string
+      logout: string
+      register: string
+      username: string
+      password: string
+      email: string
+      phone: string
+      loginSuccess: string
+      loginFailed: string
+      logoutSuccess: string
+    }
+    form: {
+      required: string
+      invalidEmail: string
+      invalidPhone: string
+      passwordMinLength: string
+      passwordMismatch: string
+    }
+    message: {
+      saveSuccess: string
+      deleteSuccess: string
+      operationSuccess: string
+      operationFailed: string
+      confirmDelete: string
+      unsavedChanges: string
+    }
+  }
+}
+```
+
+## 最佳实践
+1. **语言包组织**: 按功能模块组织语言包
+2. **类型安全**: 为所有翻译键定义TypeScript类型
+3. **默认语言**: 设置合适的默认语言和回退语言
+4. **持久化**: 将用户语言选择保存到localStorage
+5. **动态加载**: 支持按需加载语言包
+6. **Vant集成**: 同步Vant组件的语言设置
+7. **路由标题**: 使用多语言设置页面标题
+8. **格式化**: 支持数字、日期、货币等格式化
+
+## 移动端多语言特点
+- 支持RTL（从右到左）语言布局
+- 考虑不同语言的文本长度差异
+- 适配不同语言的字体和字号
+- 处理语言切换时的布局调整
+description: Vue I18n多语言支持规范，包含基础配置、语言包定义、组件中使用、Vant集成等
+globs: ["src/i18n/**/*.ts", "src/**/*.vue"]
+alwaysApply: true
+---

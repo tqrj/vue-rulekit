@@ -1,0 +1,171 @@
+# Axios API 请求管理规范
+
+## 安装和配置
+```bash
+yarn add axios
+```
+
+## 基础配置
+```typescript
+// utils/request.ts
+import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import { showToast } from 'vant'
+
+// 创建 axios 实例
+const request: AxiosInstance = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+})
+
+// 请求拦截器
+request.interceptors.request.use(
+  (config: AxiosRequestConfig) => {
+    // 添加 token
+    const token = localStorage.getItem('token')
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
+// 响应拦截器
+request.interceptors.response.use(
+  (response: AxiosResponse) => {
+    const { data } = response
+    
+    // 统一处理响应数据
+    if (data.code === 200) {
+      return data.data
+    } else {
+      showToast(data.message || '请求失败')
+      return Promise.reject(new Error(data.message))
+    }
+  },
+  (error) => {
+    // 统一错误处理
+    if (error.response?.status === 401) {
+      // 未授权，跳转登录
+      showToast('请先登录')
+      // router.push('/login')
+    } else {
+      showToast(error.message || '网络错误')
+    }
+    return Promise.reject(error)
+  }
+)
+
+export default request
+```
+
+## API 接口定义
+```typescript
+// api/user.ts
+import request from '@/utils/request'
+
+export interface LoginParams {
+  username: string
+  password: string
+}
+
+export interface UserInfo {
+  id: number
+  username: string
+  avatar: string
+  email: string
+}
+
+export const userApi = {
+  // 登录
+  login: (data: LoginParams) => {
+    return request.post<UserInfo>('/user/login', data)
+  },
+  
+  // 获取用户信息
+  getUserInfo: () => {
+    return request.get<UserInfo>('/user/info')
+  },
+  
+  // 更新用户信息
+  updateUserInfo: (data: Partial<UserInfo>) => {
+    return request.put<UserInfo>('/user/info', data)
+  }
+}
+```
+
+## 组件中使用 API
+```vue
+<template>
+  <div>
+    <van-form @submit="onSubmit">
+      <van-field
+        v-model="form.username"
+        name="username"
+        label="用户名"
+        placeholder="请输入用户名"
+        :rules="[{ required: true, message: '请填写用户名' }]"
+      />
+      <van-field
+        v-model="form.password"
+        type="password"
+        name="password"
+        label="密码"
+        placeholder="请输入密码"
+        :rules="[{ required: true, message: '请填写密码' }]"
+      />
+      <van-button type="primary" block native-type="submit">
+        登录
+      </van-button>
+    </van-form>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { userApi, type LoginParams } from '@/api/user'
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+const form = ref<LoginParams>({
+  username: '',
+  password: ''
+})
+
+const onSubmit = async () => {
+  try {
+    const userInfo = await userApi.login(form.value)
+    userStore.login(userInfo)
+    showToast('登录成功')
+  } catch (error) {
+    console.error('登录失败:', error)
+  }
+}
+</script>
+```
+
+## 环境变量配置
+```bash
+# .env.development
+VITE_API_BASE_URL=http://localhost:3000/api
+
+# .env.production
+VITE_API_BASE_URL=https://api.example.com
+```
+
+## 最佳实践
+1. **统一错误处理**：在响应拦截器中统一处理错误
+2. **请求/响应拦截**：添加 token、处理错误状态码
+3. **类型安全**：为所有 API 接口定义 TypeScript 类型
+4. **模块化管理**：按功能模块组织 API 文件
+5. **环境配置**：使用环境变量区分开发和生产环境
+6. **移动端优化**：考虑网络状态和请求超时处理
+description: Axios API请求管理规范，包含基础配置、接口定义、组件中使用API、环境变量配置等
+globs: ["src/utils/**/*.ts", "src/api/**/*.ts", "src/**/*.vue"]
+alwaysApply: true
+---

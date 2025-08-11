@@ -1,0 +1,50 @@
+# Vue + TypeScript 编码规范
+
+## TypeScript 规范
+- 始终使用类型注解，避免 `any` 类型
+- 优先使用 `interface` 定义对象类型
+- 使用 `type` 定义联合类型和工具类型
+- 导入时使用 `import type` 导入类型
+
+## Vue 组件规范
+- 使用 `<script setup>` 语法糖
+- 组件 props 必须定义类型
+- 使用 `defineEmits` 定义事件类型
+- 响应式数据使用 `ref` 和 `reactive`
+
+## 文件命名规范
+- 组件文件：PascalCase（如 `HelloWorld.vue`）
+- 工具函数：camelCase（如 `utils.ts`）
+- 类型定义：PascalCase（如 `types.ts`）
+
+## 代码风格
+- 使用分号结尾
+- 使用单引号
+- 缩进使用 2 个空格
+- 组件名使用 PascalCase
+
+## 移动端类型定义
+```typescript
+// 设备类型检测
+interface DeviceInfo {
+  isIOS: boolean
+  isAndroid: boolean
+  isMobile: boolean
+  screenWidth: number
+  screenHeight: number
+}
+
+// 触摸事件类型
+interface TouchEvent {
+  touches: TouchList
+  targetTouches: TouchList
+  changedTouches: TouchList
+}
+
+// 响应式断点
+type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+```
+description: Vue + TypeScript编码规范，包含TypeScript规范、Vue组件规范、文件命名规范、代码风格等
+globs: ["src/**/*.ts", "src/**/*.vue"]
+alwaysApply: true
+---

@@ -1,0 +1,44 @@
+# 移动端开发规范
+
+## 响应式设计
+- 使用 lib-flexible 进行移动端适配
+- 设计稿基准：750px，1rem = 100px
+- 计算公式：rem = px / 100
+- 优先使用 Flexbox 和 Grid 布局
+- 使用 Vant UI 组件库，自动适配移动端
+
+## 触摸交互规范
+- 按钮最小尺寸：44px × 44px
+- 链接最小尺寸：44px × 44px
+- 避免元素间距过小（建议 > 8px）
+- 使用 `touch-action` 优化触摸体验
+
+## 性能优化
+- 图片使用 WebP 格式，提供 fallback
+- 实现图片懒加载
+- 使用 CSS 硬件加速（transform、opacity）
+- 避免重排重绘，使用 `will-change` 属性
+
+## 兼容性考虑
+- iOS Safari 兼容性测试
+- Android Chrome 兼容性测试
+- 使用 `-webkit-` 前缀处理 WebKit 内核
+- 测试不同设备像素比（1x、2x、3x）
+
+## 移动端特有功能
+- 使用 `navigator.userAgent` 检测设备
+- 使用 Vant 的 `van-pull-refresh` 实现下拉刷新
+- 使用 Vant 的 `van-list` 实现上拉加载
+- 处理键盘弹出时的布局调整
+- 使用 `localStorage` 和 `sessionStorage` 存储数据
+- 使用 Vant 的 `van-toast` 和 `van-dialog` 处理用户反馈
+
+## 调试和测试
+- 使用 Chrome DevTools 移动端模拟
+- 真机测试 iOS 和 Android 设备
+- 测试不同网络环境下的性能
+- 使用 Lighthouse 进行性能审计
+description: 移动端开发规范，包含响应式设计、触摸交互、性能优化、兼容性考虑等
+globs: ["src/**/*.vue", "src/**/*.less", "src/**/*.css"]
+alwaysApply: true
+---

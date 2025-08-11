@@ -1,0 +1,142 @@
+# Vue 组件开发指南
+
+## 组件结构
+```vue
+<template>
+  <!-- 模板内容 -->
+</template>
+
+<script setup lang="ts">
+// 导入和类型定义
+// 响应式数据
+// 计算属性
+// 方法
+// 生命周期钩子
+</script>
+
+<style lang="less" scoped>
+/* 组件样式 */
+</style>
+```
+
+## 页面基础模板
+```vue
+<template>
+  <div class="page-container">
+    <!-- 顶部区域 -->
+    <header class="page-header">
+      <van-nav-bar title="页面标题" />
+    </header>
+    
+    <!-- 中间内容区域 -->
+    <main class="page-content">
+      <!-- 页面内容 -->
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+// 页面逻辑
+</script>
+
+<style lang="less" scoped>
+.page-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: @background-color;
+
+  .page-header {
+    flex-shrink: 0; // 固定高度，不收缩
+  }
+
+  .page-content {
+    flex: 1; // 占据剩余空间
+    overflow-y: auto; // 内容过多时可滚动
+    padding: @padding-md;
+  }
+}
+</style>
+```
+
+## 带Tabbar的页面模板
+```vue
+<template>
+  <div class="page-container">
+    <!-- 顶部区域 -->
+    <header class="page-header">
+      <van-nav-bar title="页面标题" />
+    </header>
+    
+    <!-- 中间内容区域 -->
+    <main class="page-content">
+      <!-- 页面内容 -->
+    </main>
+    
+    <!-- 底部Tabbar -->
+    <TabBar />
+  </div>
+</template>
+
+<script setup lang="ts">
+import TabBar from '@/components/TabBar.vue'
+</script>
+
+<style lang="less" scoped>
+.page-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: @background-color;
+
+  .page-header {
+    flex-shrink: 0; // 固定高度，不收缩
+  }
+
+  .page-content {
+    flex: 1; // 占据剩余空间
+    overflow-y: auto; // 内容过多时可滚动
+    padding: @padding-md;
+  }
+
+}
+</style>
+```
+
+## 组件通信
+- Props：向下传递数据，使用 `defineProps`
+- Emits：向上传递事件，使用 `defineEmits`
+- Provide/Inject：跨层级数据传递
+- Pinia：全局状态管理
+
+## 响应式数据
+- 基本类型使用 `ref()`
+- 对象类型使用 `reactive()`
+- 计算属性使用 `computed()`
+- 监听器使用 `watch()` 或 `watchEffect()`
+
+## 生命周期
+- `onMounted()` - 组件挂载后
+- `onUnmounted()` - 组件卸载前
+- `onUpdated()` - 组件更新后
+- `onBeforeMount()` - 组件挂载前
+
+## 性能优化
+- 使用 `v-memo` 缓存模板
+- 合理使用 `v-if` 和 `v-show`
+- 避免在模板中使用复杂表达式
+- 使用 `defineAsyncComponent` 异步加载组件
+
+## 移动端组件最佳实践
+- 使用 `@touchstart`、`@touchmove`、`@touchend` 处理触摸事件
+- 实现下拉刷新和上拉加载功能
+- 使用 `IntersectionObserver` 实现懒加载
+- 处理键盘弹出时的布局调整
+- 使用 `CSS transform` 实现流畅动画
+- 考虑移动端网络环境，实现离线缓存
+- 使用 Less 变量和混入提高样式复用性
+- 遵循 BEM 命名规范组织样式类名
+description: Vue组件开发规范，包含组件结构、通信方式、响应式数据、生命周期等最佳实践
+globs: ["src/**/*.vue"]
+alwaysApply: true
+---

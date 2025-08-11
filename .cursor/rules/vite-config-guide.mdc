@@ -1,0 +1,27 @@
+# Vite 配置指南
+
+## 配置文件
+- 主配置文件：[vite.config.ts](mdc:vite.config.ts)
+- TypeScript 配置：[tsconfig.json](mdc:tsconfig.json)
+- 应用 TypeScript 配置：[tsconfig.app.json](mdc:tsconfig.app.json)
+
+## 常用配置项
+- 开发服务器端口和代理设置
+- 构建优化和代码分割
+- 静态资源处理
+- 插件配置（Vue、TypeScript 等）
+
+## 构建命令
+- `npm run dev` - 启动开发服务器
+- `npm run build` - 生产环境构建
+- `npm run preview` - 预览生产构建
+
+## 性能优化
+- 使用动态导入实现代码分割
+- 配置静态资源压缩
+- 启用 gzip 压缩
+- 优化依赖预构建
+description: Vite配置指南，包含配置文件、常用配置项、构建命令、性能优化等
+globs: ["vite.config.ts", "tsconfig.json", "tsconfig.app.json"]
+alwaysApply: true
+---

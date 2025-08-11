@@ -1,0 +1,115 @@
+// 弹性布局
+.flex-center() {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between() {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-column() {
+  display: flex;
+  flex-direction: column;
+}
+
+// 文本处理
+.text-ellipsis() {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-ellipsis-multi(@lines: 2) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: @lines;
+  overflow: hidden;
+}
+
+// 安全区域
+.safe-area-bottom() {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-area-top() {
+  padding-top: constant(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top);
+}
+
+// 页面布局混入
+.page-layout() {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-header() {
+  flex-shrink: 0; // 固定高度，不收缩
+}
+
+.page-content() {
+  flex: 1; // 占据剩余空间
+  overflow-y: auto; // 内容过多时可滚动
+}
+
+.page-footer() {
+  flex-shrink: 0; // 固定高度，不收缩
+}
+
+// 1px 边框
+.hairline(@color: @border-color, @direction: bottom) {
+  position: relative;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    background-color: @color;
+    transform: scale(0.5);
+    
+    & when (@direction = top) {
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      transform-origin: 50% 0;
+    }
+    
+    & when (@direction = bottom) {
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      transform-origin: 50% 100%;
+    }
+    
+    & when (@direction = left) {
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 1px;
+      transform-origin: 0 50%;
+    }
+    
+    & when (@direction = right) {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 1px;
+      transform-origin: 100% 50%;
+    }
+  }
+}
+
+// 清除浮动
+.clearfix() {
+  &::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+}

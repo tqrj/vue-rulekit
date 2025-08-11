@@ -1,0 +1,64 @@
+# lib-flexible 移动端适配方案
+
+## 安装和配置
+```bash
+npm install lib-flexible
+# 或者
+yarn add lib-flexible
+```
+
+## 基础配置
+```typescript
+// main.ts 中引入
+import 'lib-flexible'
+
+// 或者手动配置
+import flexible from 'lib-flexible'
+flexible()
+```
+
+## 设计稿适配
+- 设计稿宽度：750px（iPhone 6 标准）
+- 基准字体大小：100px（1rem = 100px）
+- 计算公式：rem = px / 100
+
+## 使用规范
+```css
+/* 推荐写法 */
+.container {
+  width: 7.5rem;  /* 750px */
+  height: 10rem;  /* 1000px */
+  font-size: 0.28rem;  /* 28px */
+  margin: 0.2rem;  /* 20px */
+}
+
+/* 避免使用 px 单位 */
+.container {
+  /* ❌ 不推荐 */
+  width: 750px;
+  /* ✅ 推荐 */
+  width: 7.5rem;
+}
+```
+
+## 媒体查询适配
+```css
+/* 针对不同设备像素比的适配 */
+@media screen and (min-resolution: 2dppx) {
+  /* 高清屏幕适配 */
+}
+
+@media screen and (max-width: 375px) {
+  /* 小屏设备适配 */
+}
+```
+
+## 常见问题解决
+1. **字体大小**：避免使用过小的字体（建议最小 0.24rem）
+2. **图片适配**：使用 rem 单位设置图片尺寸
+3. **边框问题**：使用 `transform: scale(0.5)` 处理 1px 边框
+4. **第三方组件**：确保第三方组件也使用 rem 单位
+description: lib-flexible移动端适配方案，包含安装配置、设计稿适配、使用规范、常见问题解决等
+globs: ["src/**/*.vue", "src/**/*.less", "src/**/*.css"]
+alwaysApply: true
+---

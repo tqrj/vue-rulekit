@@ -1,0 +1,109 @@
+# Vant UI 组件库使用指南
+
+## 安装和配置
+```bash
+# 安装 Vant
+npm install vant
+
+# 安装按需引入插件
+npm install unplugin-vue-components -D
+```
+
+## Vite 配置
+```typescript
+// vite.config.ts
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import Components from 'unplugin-vue-components/vite'
+import { VantResolver } from 'unplugin-vue-components/resolvers'
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    Components({
+      resolvers: [VantResolver()],
+    }),
+  ],
+})
+```
+
+## 按需引入配置
+```typescript
+// 自动按需引入，无需手动导入
+// 直接在模板中使用组件
+<template>
+  <van-button type="primary">按钮</van-button>
+  <van-cell title="单元格" value="内容" />
+  <van-popup v-model:show="show">弹窗内容</van-popup>
+</template>
+```
+
+## 常用组件规范
+```vue
+<template>
+  <!-- 按钮组件 -->
+  <van-button 
+    type="primary" 
+    size="large" 
+    block 
+    @click="handleClick"
+  >
+    确认
+  </van-button>
+
+  <!-- 表单组件 -->
+  <van-form @submit="onSubmit">
+    <van-field
+      v-model="username"
+      name="username"
+      label="用户名"
+      placeholder="请输入用户名"
+      :rules="[{ required: true, message: '请填写用户名' }]"
+    />
+  </van-form>
+
+  <!-- 列表组件 -->
+  <van-list
+    v-model:loading="loading"
+    :finished="finished"
+    finished-text="没有更多了"
+    @load="onLoad"
+  >
+    <van-cell v-for="item in list" :key="item.id" :title="item.title" />
+  </van-list>
+</template>
+```
+
+## 主题定制
+```less
+// 使用 Less 变量定制主题
+:root {
+  --van-primary-color: @primary-color;
+  --van-success-color: @success-color;
+  --van-danger-color: @danger-color;
+  --van-warning-color: @warning-color;
+}
+
+// 或者使用 Less 变量覆盖
+@van-primary-color: @primary-color;
+@van-success-color: @success-color;
+@van-danger-color: @danger-color;
+@van-warning-color: @warning-color;
+```
+
+## 移动端适配
+- Vant 组件默认使用 rem 单位，与 lib-flexible 完美配合
+- 组件尺寸会自动适配不同屏幕
+- 支持触摸反馈和手势操作
+- 内置移动端优化（如防止误触）
+
+## 最佳实践
+1. **组件命名**：使用 `van-` 前缀的组件
+2. **事件处理**：使用 `v-model` 双向绑定
+3. **表单验证**：使用 Vant 内置的表单验证
+4. **加载状态**：合理使用 loading 和 skeleton 组件
+5. **错误处理**：使用 Toast 和 Dialog 组件处理用户反馈
+description: Vant UI组件库使用指南，包含安装配置、按需引入、主题定制、移动端适配等
+globs: ["src/**/*.vue"]
+alwaysApply: true
+---

@@ -1,0 +1,98 @@
+# Pinia 状态管理规范
+
+## 安装和配置
+```bash
+yarn add pinia
+```
+
+## 基础配置
+```typescript
+// main.ts
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import App from './App.vue'
+
+const app = createApp(App)
+const pinia = createPinia()
+
+app.use(pinia)
+app.mount('#app')
+```
+
+## Store 定义规范
+```typescript
+// stores/user.ts
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+
+export const useUserStore = defineStore('user', () => {
+  // 状态
+  const user = ref<User | null>(null)
+  const token = ref<string>('')
+  
+  // 计算属性
+  const isLoggedIn = computed(() => !!token.value)
+  const userName = computed(() => user.value?.name || '')
+  
+  // 方法
+  const login = async (credentials: LoginCredentials) => {
+    // 登录逻辑
+  }
+  
+  const logout = () => {
+    user.value = null
+    token.value = ''
+  }
+  
+  return {
+    user,
+    token,
+    isLoggedIn,
+    userName,
+    login,
+    logout
+  }
+})
+```
+
+## 组件中使用 Store
+```vue
+<template>
+  <div>
+    <van-button v-if="!userStore.isLoggedIn" @click="handleLogin">
+      登录
+    </van-button>
+    <van-cell v-else :title="userStore.userName" />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useUserStore } from '@/stores/user'
+
+const userStore = useUserStore()
+
+const handleLogin = () => {
+  userStore.login({
+    username: 'test',
+    password: '123456'
+  })
+}
+</script>
+```
+
+## Store 组织规范
+1. **按功能模块划分**：user、product、cart 等
+2. **使用 Composition API 风格**：`defineStore('name', () => {})`
+3. **类型安全**：为所有状态和方法定义 TypeScript 类型
+4. **异步操作**：使用 async/await 处理异步状态更新
+
+## 最佳实践
+- 使用 `storeToRefs` 保持响应性
+- 避免在 Store 中直接操作 DOM
+- 合理使用 `$patch` 进行批量更新
+- 使用 `$reset` 重置 Store 状态
+- 使用 `$subscribe` 监听状态变化
+description: Pinia状态管理规范，包含基础配置、Store定义、组件中使用Store、最佳实践等
+globs: ["src/stores/**/*.ts", "src/**/*.vue"]
+alwaysApply: true
+---
