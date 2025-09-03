@@ -9,6 +9,86 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: '首页'
     }
+  },
+  {
+    path: '/featured',
+    name: 'Featured',
+    component: () => import('../pages/Featured.vue'),
+    meta: {
+      title: '精选'
+    }
+  },
+  {
+    path: '/personal',
+    name: 'Personal',
+    component: () => import('../pages/Personal.vue'),
+    meta: {
+      title: '发现'
+    }
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('../pages/Profile.vue'),
+    meta: {
+      title: '我的'
+    }
+  },
+  {
+    path: '/wallet-detail',
+    name: 'WalletDetail',
+    component: () => import('../pages/WalletDetail.vue'),
+    meta: {
+      title: '钱包明细'
+    }
+  },
+  {
+    path: '/invite-detail',
+    name: 'InviteDetail',
+    component: () => import('../pages/InviteDetail.vue'),
+    meta: {
+      title: '邀请明细'
+    }
+  },
+  {
+    path: '/play-detail',
+    name: 'PlayDetail',
+    component: () => import('../pages/PlayDetail.vue'),
+    meta: {
+      title: '陪玩详情'
+    }
+  },
+  {
+    path: '/recharge',
+    name: 'Recharge',
+    component: () => import('../pages/Recharge.vue'),
+    meta: {
+      title: '充值'
+    }
+  },
+  {
+    path: '/recharge-confirm',
+    name: 'RechargeConfirm',
+    component: () => import('../pages/RechargeConfirm.vue'),
+    meta: {
+      title: '充值确认'
+    }
+  },
+  {
+    path: '/vip',
+    name: 'Vip',
+    component: () => import('../pages/Vip.vue'),
+    meta: {
+      title: 'VIP会员'
+    }
+  },
+  {
+    path: '/test-announcement',
+    name: 'TestAnnouncement',
+    component: () => import('../pages/TestAnnouncement.vue'),
+    meta: {
+      title: '公告测试'
+    }
   }
 ]
 

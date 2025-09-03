@@ -17,6 +17,12 @@ export default {
     settings: '设置',
     about: '关于'
   },
+  tabbar: {
+    home: '首页',
+    featured: '精选',
+    discover: '发现',
+    profile: '我的'
+  },
   auth: {
     login: '登录',
     logout: '退出登录',

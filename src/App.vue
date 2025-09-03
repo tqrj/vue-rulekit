@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// 使用 Vue Router 来管理页面路由
 </script>
 
 <template>

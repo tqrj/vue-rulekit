@@ -17,6 +17,12 @@ export default {
     settings: 'Settings',
     about: 'About'
   },
+  tabbar: {
+    home: 'Home',
+    featured: 'Featured',
+    discover: 'Discover',
+    profile: 'Profile'
+  },
   auth: {
     login: 'Login',
     logout: 'Logout',
