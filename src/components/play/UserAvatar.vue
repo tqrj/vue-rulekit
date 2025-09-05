@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import lunboImg from '@/assets/images/lunbo.png'
+import lunboImg from '@/assets/images/lunbo.webp'
 
 interface Props {
     avatarSrc?: string

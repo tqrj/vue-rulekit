@@ -4,7 +4,7 @@
         <div class="welfare-cards">
             <!-- 每日签到卡片 -->
             <div class="welfare-card sign-in-card">
-                <img src="@/assets/images/sign.png" class="sign-in-img" alt="">
+                <img src="@/assets/images/sign.webp" class="sign-in-img" alt="">
                 <div class="card-content">
                     <h3 class="card-title">每日签到</h3>
                     <div class="card-description">
@@ -20,7 +20,7 @@
 
             <!-- 幸运轮盘卡片 -->
             <div class="welfare-card lucky-wheel-card">
-                <img src="@/assets/images/lucky.png" class="lucky-img" alt="">
+                <img src="@/assets/images/lucky.webp" class="lucky-img" alt="">
                 <div class="card-content">
                     <h3 class="card-title">幸运轮盘</h3>
                     <div class="card-description">
@@ -33,7 +33,7 @@
 
             <!-- VIP卡片 -->
             <div class="welfare-card vip-card">
-                <img src="@/assets/images/vips.png" class="vip-img" alt="">
+                <img src="@/assets/images/vips.webp" class="vip-img" alt="">
                 <div class="card-content">
                     <h3 class="card-title">VIP</h3>
                     <div class="card-description">
@@ -83,19 +83,19 @@ const handleSignIn = async () => {
 
         // 调用签到接口
         const result = await userSignIn()
-
         // 无论成功与否都显示消息
         if (result.code === 200) {
-            // 签到成功
-            showToast({
-                message: result.data.message,
-                duration: 2000,
-                position: 'bottom'
-            })
             // 更新store中的签到状态
             userStore.setSignInStatus(true)
             // 触发父组件的签到事件
             emit('signIn')
+            // 签到成功
+            showToast({
+                message: result.msg,
+                duration: 2000,
+                position: 'bottom'
+            })
+
         }
     } finally {
         isSigningIn.value = false

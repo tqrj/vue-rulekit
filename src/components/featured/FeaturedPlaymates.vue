@@ -15,7 +15,7 @@
 
                     <!-- 头像 -->
                     <div class="avatar-wrapper">
-                        <img src="@/assets/images/meinv.png" class="avatar" alt="">
+                        <img src="@/assets/images/meinv.webp" class="avatar" alt="">
                     </div>
 
                     <!-- 用户信息 -->

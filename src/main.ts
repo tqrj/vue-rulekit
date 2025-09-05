@@ -9,6 +9,7 @@ import { userLogin, getBasicInfo, getUserInfo } from './api/home'
 import { useBasicStore } from './stores/basic'
 import { useUserStore } from './stores/user'
 
+
 // 导入完整的 Vant 库以支持 showToast 等函数
 import Vant from 'vant'
 import 'vant/lib/index.css'
@@ -41,35 +42,39 @@ app.use(Vant) // 使用完整的 Vant 库
 
 // 应用启动时调用接口
 const initApp = async () => {
+  // 初始化各个store
+  const basicStore = useBasicStore() as BasicStore
+  const userStore = useUserStore() as UserStore
   try {
-    // 初始化各个store
-    const basicStore = useBasicStore() as BasicStore
-    const userStore = useUserStore() as UserStore
-
-    // 登录并获取token
-    const loginResult = await handleLogin()
-
     // 获取基础信息（不依赖登录状态）
     await handleBasicInfo(basicStore)
-
-    // 如果登录成功，获取用户信息
-    if (loginResult?.data?.token) {
-      await handleUserInfo(loginResult.data.token, userStore)
+    let initDataRaw = window.Telegram?.WebApp?.initData;
+    if (initDataRaw) {
+      console.log('TG环境initDataRaw 调用成功',initDataRaw);
+      // 获取参数
+      // 登录并获取token
+      const loginResult = await handleLogin(initDataRaw)  
+      // 如果登录成功，获取用户信息
+      if (loginResult?.data?.token) {
+        await handleUserInfo(loginResult.data.token, userStore)
+      } else {
+        console.log('登录失败，无法获取用户信息')
+        sessionStorage.removeItem('token')
+      }
     } else {
-      console.log('登录失败，无法获取用户信息')
+      console.log('非TG环境 - retrieveRawInitData 调用失败或返回空值');
     }
+
   } catch (error) {
     console.log('应用启动时发生未知错误:', error)
-
   }
 }
 
 // 处理登录逻辑
-const handleLogin = async (): Promise<LoginResult | null> => {
-  const loginData = 'user=%7B%22id%22%3A7879637693%2C%22first_name%22%3A%22%E5%BE%AE%E9%A3%8E%22%2C%22last_name%22%3A%22%22%2C%22username%22%3A%22biusigma%22%2C%22language_code%22%3A%22zh-hans%22%2C%22is_premium%22%3Atrue%2C%22photo_url%22%3A%22https%3A%5C%2F%5C%2Ft.me%5C%2Fi%5C%2Fuserpic%5C%2F320%5C%2FXpdHC-EvAzNHEFcsln1S12XHJv4HXpelkMfVeLOjpEsb8Gk9z2TYrg2e8.svg%22%7D&chat_instance=-5105813076167680695&chat_type=private&auth_date=1756740708&signature=i-NjwEJ0KxPadxErxvd3EDBJySwYcvRnXwmAlZ2qwIpHTGtFISabAdB-uO7mRE-uYnnIdNy06Vn1HnGqJiR8Cg&hash=06737c12b3639d1ae2db56be8cffe79ffe0fdd10eaeb2d698c03efbcc80a7d34'
+const handleLogin = async (initDataRaw: any): Promise<LoginResult | null> => {
 
   try {
-    const result = await userLogin({ data: loginData })
+    const result = await userLogin({ data: initDataRaw })
     console.log('应用启动时登录成功:', result)
     return result
   } catch (error) {

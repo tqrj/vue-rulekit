@@ -28,7 +28,7 @@
                     @click="handlePlaymateClick(playmate, index)">
                     <!-- 位置标签 -->
                     <div class="location-tag">
-                        <img src="@/assets/images/ipicon.png" class="ip-icon" alt="">
+                        <img src="@/assets/images/ipicon.webp" class="ip-icon" alt="">
                         <span>{{ getLocation(playmate) }}</span>
                     </div>
                     <!-- 取消收藏图标 -->
@@ -38,7 +38,7 @@
 
                     <!-- 头像 -->
                     <div class="avatar-wrapper">
-                        <img :src="playmate.media && playmate.media.length > 0 ? playmate.media[0] : '/src/assets/images/meinv.png'"
+                        <img :src="playmate.media && playmate.media.length > 0 ? playmate.media[0] : '/src/assets/images/meinv.webp'"
                             class="avatar" alt="">
                     </div>
 
@@ -51,7 +51,7 @@
                             <div class="tag age-tag female">{{ playmate.age }}岁</div>
                             <div class="tag zodiac-tag">{{ playmate.bra_size }}</div>
                             <div class="tag height-tag">{{ playmate.height }}cm</div>
-                            <div class="tag special-tag virgin-tag">{{ playmate.virgin ? '非处' : '处女' }}</div>
+                            <div class="tag special-tag virgin-tag">{{ playmate.virgin ?'处女' :  '非处' }}</div>
                             <div class="tag special-tag condom-tag">{{ playmate.no_condom_after_test ? '可无套' : '戴套' }}
                             </div>
                         </div>
@@ -233,6 +233,7 @@ const onLoad = async () => {
         }
     } catch (err) {
         console.error('加载更多收藏数据失败:', err)
+        finished.value = true
     } finally {
         loading.value = false
         console.log('加载完成，当前收藏数据量:', localPlaymatesList.value.length, loading.value, finished.value)
@@ -250,12 +251,12 @@ const transformGirlToPlaymate = (girl: Girl): Playmate => {
 
 // 页面加载时初始化数据
 onMounted(() => {
-    initData()
+    // initData()
 })
 
 const handlePlaymateClick = (playmate: Playmate, index: number) => {
-    // 将数据存储到sessionStorage中（页面关闭后自动清除）
-    sessionStorage.setItem('currentPlaymateData', JSON.stringify({
+    // 将数据存储到localStorage中（页面刷新后数据仍然保留）
+    localStorage.setItem('currentPlaymateData', JSON.stringify({
         id: playmate.id,
         channel_name: playmate.channel_name,
         age: playmate.age,
@@ -271,7 +272,7 @@ const handlePlaymateClick = (playmate: Playmate, index: number) => {
         video: playmate.video || [],
         filterText: playmate.filterText || ''
     }))
-    
+
     // 跳转到play-detail页面，只传递ID
     router.push({
         name: 'PlayDetail',
@@ -279,7 +280,7 @@ const handlePlaymateClick = (playmate: Playmate, index: number) => {
             id: playmate.id
         }
     })
-    
+
     // 同时触发emit事件（如果父组件需要的话）
     emit('playmate-click', playmate, index)
 }
@@ -327,7 +328,6 @@ const handleCancelFavorite = async (playmate: Playmate) => {
         })
     } catch (error) {
         console.log('取消收藏操作异常:', error)
-        showToast('操作失败，请稍后重试')
     }
 }
 </script>

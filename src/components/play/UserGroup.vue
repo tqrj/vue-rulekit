@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import ipIcon from '@/assets/images/ip.png'
+import ipIcon from '@/assets/images/ip.webp'
 
 interface Props {
     location?: string

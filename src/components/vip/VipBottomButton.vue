@@ -1,7 +1,19 @@
 <template>
   <div class="vip-bottom-button">
     <div class="button-container">
+      <!-- 已开通状态：显示到期时间 -->
       <van-button 
+        v-if="isCurrentPackageActive" 
+        type="primary" 
+        class="purchase-button expire-button"
+        :disabled="true"
+      >
+        <span class="button-text">{{ formatExpireTime }}后过期</span>
+      </van-button>
+      
+      <!-- 未开通状态：显示购买按钮 -->
+      <van-button 
+        v-else
         type="primary" 
         class="purchase-button"
         @click="handlePurchase"
@@ -14,7 +26,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useUserStore } from '@/stores/user'
+import { formatTime } from '@/utils/date'
 
 interface Props {
   currentLevel?: number
@@ -33,6 +47,26 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<Emits>()
 
 const loading = ref(false)
+const userStore = useUserStore()
+
+// 判断当前套餐是否已经开通
+const isCurrentPackageActive = computed(() => {
+  if (!props.currentLevel || !userStore.userInfo?.vip_expire) return false
+  
+  // 检查用户VIP等级是否匹配当前套餐等级
+  return userStore.vipLevel === props.currentLevel
+})
+
+// 获取VIP到期时间
+const vipExpireTime = computed(() => {
+  return userStore.userInfo?.vip_expire?.V
+})
+
+// 格式化到期时间显示
+const formatExpireTime = computed(() => {
+  if (!vipExpireTime.value) return '未知'
+  return formatTime(vipExpireTime.value)
+})
 
 const handlePurchase = async () => {
   loading.value = true
@@ -61,6 +95,7 @@ const handlePurchase = async () => {
   align-items: center;
 }
 
+// 购买按钮样式
 .purchase-button {
   width: 100%;
   height: 1.2rem;
@@ -89,6 +124,18 @@ const handlePurchase = async () => {
   }
 }
 
+// 已开通状态按钮样式
+.expire-button {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: none !important;
+  cursor: default;
+  
+  &:disabled {
+    opacity: 1;
+  }
+}
+
 .button-icon {
   font-size: .4rem;
 }
@@ -97,6 +144,4 @@ const handlePurchase = async () => {
   font-size: .36rem;
   font-weight: 600;
 }
-
-
 </style>

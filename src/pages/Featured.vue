@@ -338,7 +338,7 @@ const playmatesList = ref([
   position: absolute;
   top: 0;
   height: 7.36rem;
-  background: url("@/assets/images/topbg.png") no-repeat 100% 100%;
+          background: url("@/assets/images/topbg.webp") no-repeat 100% 100%;
   background-size: 100% 100%;
   pointer-events: none;
   width: 100%;

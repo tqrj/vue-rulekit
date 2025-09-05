@@ -1,34 +1,21 @@
 <template>
   <div class="matchSuccessNotice">
-    <van-notice-bar :scrollable="false" background="none">
+    <van-notice-bar  background="none">
       <template #left-icon>
-        <img src="@/assets/images/laba.png" class="matchIcon" alt="">
+        <img src="@/assets/images/laba.webp" class="matchIcon" alt="">
       </template>
-      <van-swipe 
-        vertical 
-        class="notice-swipe" 
-        :autoplay="3000" 
-        :touchable="false" 
-        :show-indicators="false"
-      >
-        <van-swipe-item v-for="(item, index) in noticeList" :key="index">
-          <span class="matchSuccessNotice-text">{{ item }}</span>
-        </van-swipe-item>
-      </van-swipe>
+      <span class="matchSuccessNotice-text">{{ noticeList }}</span>
     </van-notice-bar>
   </div>
 </template>
 
 <script setup lang="ts">
 interface Props {
-  noticeList?: string[]
+  noticeList?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  noticeList: () => [
-    '赵小星星 玩家 与 张三 玩家匹配成功',
-    '赵小星星 玩家 与 李四 玩家匹配成功'
-  ]
+  noticeList: () => ""
 })
 </script>
 
@@ -50,9 +37,9 @@ const props = withDefaults(defineProps<Props>(), {
 }
 
 .matchSuccessNotice-text {
-    font-family: 'PingFang', 'PingFang SC', sans-serif;
+  font-family: 'PingFang', 'PingFang SC', sans-serif;
   font-weight: 400;
   font-size: .37rem;
-      color: @text-primary;
+  color: @text-primary;
 }
 </style>

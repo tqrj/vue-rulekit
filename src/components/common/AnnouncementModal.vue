@@ -76,7 +76,7 @@ const handleConfirm = () => {
 }
 
 .modal-wrapper {
-  background: url('@/assets/images/alert.png') no-repeat center center;
+          background: url('@/assets/images/alert.webp') no-repeat center center;
   position: relative;
   text-align: center;
   background-size: 100% 100%;
@@ -117,7 +117,7 @@ const handleConfirm = () => {
 }
 
 .modal-footer {
-  background: url('@/assets/images/alertbtn.png') no-repeat center center;
+          background: url('@/assets/images/alertbtn.webp') no-repeat center center;
   background-size: 100% 100%;
   width: 3.73rem;
   height: 1.2rem;

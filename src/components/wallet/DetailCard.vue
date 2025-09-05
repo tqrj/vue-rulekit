@@ -2,31 +2,48 @@
     <div class="detail-card">
         <div class="card-header">
             <div class="type-icon">
-                <img :src="detail.icon" :alt="detail.type" />
+                <img src="@/assets/images/walletleft.webp" alt="">
             </div>
-            <div class="type-name">{{ detail.type }}</div>
-            <div class="amount" :class="{ 'positive': detail.amount > 0, 'negative': detail.amount < 0 }">
-                {{ detail.amount > 0 ? '+' : '' }}{{ detail.amount.toFixed(2) }}
+            <div class="type-name">{{ getTypeName(detail.type) }}</div>
+            <div class="amount" :class="{ 'positive': detail.type === 1, 'negative': detail.type !== 1 }">
+                {{ detail.type === 1 ? '+' : '-' }}{{ Math.abs(Number(detail.amount)).toFixed(2) }}
             </div>
         </div>
-        <div class="card-time">消费时间：{{ detail.time }}</div>
+        <div class="card-time">消费时间：{{ detail.create_time || '未知时间' }}</div>
         <div class="card-divider"></div>
-        <div class="card-remark">消费备注：{{ detail.remark }}</div>
+        <div class="card-remark">消费备注：{{ detail.description || '无备注' }}</div>
     </div>
 </template>
 
 <script setup lang="ts">
 interface DetailItem {
-    icon: string
-    type: string
-    amount: number
-    time: string
-    remark: string
+    id: number
+    type: number
+    type_name: string
+    amount: string
+    balance: string
+    description: string
+    status: number
+    create_time: string
 }
 
 defineProps<{
     detail: DetailItem
 }>()
+
+// 根据type字段映射类型名称
+const getTypeName = (type: number): string => {
+    switch (type) {
+        case 1:
+            return '充值'
+        case 2:
+            return '消费'
+        case 3:
+            return '奖励'
+        default:
+            return '未知类型'
+    }
+}
 </script>
 
 <style lang="less" scoped>
@@ -51,12 +68,24 @@ defineProps<{
     display: flex;
     align-items: center;
     justify-content: center;
-
     img {
         width: 100%;
         height: 100%;
-        object-fit: contain;
     }
+}
+
+.type-icon-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #EA3EC5 0%, #F573B2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: .24rem;
+    font-weight: 600;
+    font-family: 'PingFang', 'PingFang SC', sans-serif;
 }
 
 .type-name {
@@ -80,7 +109,7 @@ defineProps<{
     }
 
     &.negative {
-        color: #FF4D4F;
+        // color: #FF4D4F;
     }
 }
 

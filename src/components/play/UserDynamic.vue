@@ -6,16 +6,14 @@
                 <img :src="item.imageSrc" :alt="item.alt">
             </div>
         </div>
-        <div class="more-dynamic" v-if="!showAll && props.dynamicItems.length > 4" @click="handleShowMore">
-            <div class="more-dynamic-title">查看更多</div>
-        </div>
+     
     </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { showImagePreview } from 'vant'
-import lunboImg from '@/assets/images/lunbo.png'
+import lunboImg from '@/assets/images/lunbo.webp'
 
 interface DynamicItem {
     imageSrc: string
@@ -38,22 +36,13 @@ const props = withDefaults(defineProps<Props>(), {
     ]
 })
 
-// 控制显示状态
-const showAll = ref(false)
 
 // 计算显示的图片数量
 const displayedItems = computed(() => {
-    if (showAll.value) {
-        return props.dynamicItems
-    } else {
-        return props.dynamicItems.slice(0, 4)
-    }
+    return props.dynamicItems
 })
 
-// 处理查看更多
-const handleShowMore = () => {
-    showAll.value = true
-}
+
 
 // 处理图片点击，打开预览
 const handleImageClick = (startPosition: number) => {

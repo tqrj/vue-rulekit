@@ -21,13 +21,13 @@ const defaultRetryConfig: RetryConfig = {
   retryDelay: 1000,
   retryCondition: (error: any) => {
     if (!error) return false
-    
+
     // 不可重试的错误
     if (error.message?.includes('ERR_CONNECTION_CLOSED')) return false
     if (error.code === 'ERR_BAD_REQUEST') return false
     if (error.code === 'ERR_NETWORK') return false
     if (error.code === 'ERR_INVALID_URL') return false
-    
+
     // 只对特定的网络错误进行重试
     return (
       error.code === 'ECONNABORTED' || // 超时
@@ -104,9 +104,9 @@ request.interceptors.response.use(
       if (data.code === 200) {
         return data
       } else if (data.code === 401) {
-        return Promise.reject(new Error(data.message || '登录已过期'))
+        return Promise.reject(new Error(data.msg || '登录已过期'))
       } else if (data.code === 403) {
-        return Promise.reject(new Error(data.message || '权限不足'))
+        return Promise.reject(new Error(data.msg || '权限不足'))
       } else {
         showToast({
           message: data.msg,
@@ -131,7 +131,7 @@ request.interceptors.response.use(
       const { status, data } = error.response
       switch (status) {
         case 400:
-          message = data?.msg || '请求参数错误'
+          message = data?.msg || data?.message
           break
         case 401:
           message = '未授权，请重新登录'
@@ -139,26 +139,8 @@ request.interceptors.response.use(
           localStorage.removeItem('userInfo')
           window.location.href = '/login'
           break
-        case 403:
-          message = '拒绝访问'
-          break
-        case 404:
-          message = '请求地址不存在'
-          break
-        case 500:
-          message = '服务器内部错误'
-          break
-        case 502:
-          message = '网关错误'
-          break
-        case 503:
-          message = '服务不可用'
-          break
-        case 504:
-          message = '网关超时'
-          break
         default:
-          message = data?.message || `连接错误 ${status}`
+          message = data?.msg || data?.message || `连接错误 ${status}`
       }
     } else if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
       message = `请求超时 (${envConfig.TIMEOUT / 1000}秒)`
@@ -170,7 +152,11 @@ request.interceptors.response.use(
       message = error.message || '请求配置错误'
     }
 
-    showToast(message)
+    showToast({
+      message: message,
+      duration: 2000,
+      position: 'bottom'
+    })
     return Promise.reject(error)
   }
 )
@@ -238,7 +224,7 @@ const retryRequest = async <T>(
         nextRetryCount
       )
     }
-    
+
     // 重试次数用完或错误不可重试，抛出错误
     if (currentRetryCount >= retryConfig.retries) {
       console.log(`重试次数已用完 (${currentRetryCount}/${retryConfig.retries})，停止重试`)

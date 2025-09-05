@@ -1,7 +1,7 @@
 <template>
   <div class="bannerWrapper">
     <van-swipe class="Swipe" :autoplay="3000" :show-indicators="false" @change="onSwipeChange">
-      <van-swipe-item v-for="(item, index) in bannerList" :key="index">
+      <van-swipe-item v-for="(item, index) in bannerList" :key="index" @click="handleBannerClick(item)">
         <img :src="item.image" :alt="item.alt">
       </van-swipe-item>
     </van-swipe>
@@ -21,8 +21,10 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { bannerClick } from '@/api/home'
 
 interface BannerItem {
+  id: string | number
   image: string
   alt: string
 }
@@ -41,6 +43,23 @@ const currentSwipeIndex = ref(0)
 // 轮播图切换事件
 const onSwipeChange = (index: number) => {
   currentSwipeIndex.value = index
+}
+
+// 轮播图点击事件
+const handleBannerClick = async (item: BannerItem) => {
+  if (item.id === 'default') {
+    return
+  }
+  try {
+    // 调用轮播图点击统计接口
+    await bannerClick(item.id)
+    console.log('轮播图点击统计成功:', item.id)
+  } catch (error) {
+    console.error('轮播图点击统计失败:', error)
+  }
+  
+  // 这里可以添加其他点击处理逻辑，比如跳转等
+  console.log('点击轮播图:', item)
 }
 </script>
 

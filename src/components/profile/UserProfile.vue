@@ -2,9 +2,9 @@
     <div class="page-header-avatar">
         <div class="page-header-avatar-box">
             <div class="page-header-avatar-img">
-                <img :src="userStore.avatar || '@/assets/images/meinv.png'" alt="用户头像">
+                <img :src="userStore.avatar || meinvIcon" >
                 <div class="page-header-right-huangguan">
-                    <img src="@/assets/images/huangguan.png" alt="">
+                    <img :src="huangguanIcon" alt="">
                 </div>
             </div>
         </div>
@@ -19,14 +19,14 @@
         </div>
         <div class="wallet-box">
             <div class="wallet-left">
-                <img src="@/assets/images/walletleft.png" class="wallet-left-img" alt="">
+                <img :src="walletleftIcon" class="wallet-left-img" alt="">
             </div>
             <div class="wallet-center">
                 <div class="wallet-center-wallet">
                     我的钱包
                 </div>
                 <div class="wallet-center-money">
-                    ¥{{ userStore.balance || '0.00' }}
+                    {{ userStore.balance || '0.00' }}U
                 </div>
             </div>
             <div class="wallet-right">
@@ -43,6 +43,9 @@
 
 <script setup lang="ts">
 import { useUserStore } from '@/stores/user'
+import meinvIcon from '@/assets/images/meinv.webp'
+import huangguanIcon from '@/assets/images/huangguan.webp'
+import walletleftIcon from '@/assets/images/walletleft.webp'
 
 const userStore = useUserStore()
 
@@ -62,7 +65,7 @@ const handleDetail = () => {
 
 <style lang="less" scoped>
 .page-header-avatar {
-    background: url("@/assets/images/userbg.png") no-repeat center top;
+            background: url("@/assets/images/userbg.webp") no-repeat center top;
     background-size: 100% 100%;
     width: 100%;
     margin-top: 2.4rem;
@@ -106,7 +109,7 @@ const handleDetail = () => {
 .vip-box {
     width: 1.04rem;
     height: .4rem;
-    background-image: url(/src/assets/images/vip.png);
+            background-image: url(/src/assets/images/vip.webp);
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;
@@ -140,7 +143,7 @@ const handleDetail = () => {
 }
 
 .wallet-box {
-    background-image: url(/src/assets/images/wallet.png);
+            background-image: url(/src/assets/images/wallet.webp);
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;

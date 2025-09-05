@@ -2,10 +2,6 @@
     <div class="page-container">
         <van-nav-bar title="充值确认" left-arrow @click-left="handleBack" class="custom-nav-bar" />
         <main class="page-content">
-            <div class="amount-section">
-                <div class="amount-title">充值金额</div>
-                <div class="amount-value">{{ rechargeAmount }} USDT</div>
-            </div>
 
             <!-- 支付信息卡片 -->
             <div class="payment-section">
@@ -15,12 +11,19 @@
                 <div class="qr-section">
                     <div class="qr-container">
                         <div class="qr-code">
-                            <div class="qr-placeholder">
+                            <div v-if="isGeneratingQR" class="qr-loading">
+                                <van-icon name="loading" size="2rem" color="#EA3EC5" />
+                                <div class="qr-text">生成中...</div>
+                            </div>
+                            <div v-else-if="qrCodeDataUrl" class="qr-image">
+                                <img :src="qrCodeDataUrl" alt="支付二维码" />
+                            </div>
+                            <div v-else class="qr-placeholder">
                                 <van-icon name="qr" size="2rem" color="#EA3EC5" />
                                 <div class="qr-text">二维码</div>
                             </div>
                         </div>
-                        <div class="qr-tip">请使用TRC20网络扫码支付</div>
+                        <div class="qr-tip">请使用{{ networkName }}扫码支付</div>
                     </div>
                 </div>
 
@@ -28,7 +31,7 @@
                 <div class="address-section">
                     <div class="address-title">支付地址</div>
                     <div class="address-container">
-                        <div class="address-text">{{ trcAddress }}</div>
+                        <div class="address-text">{{ paymentAddress }}</div>
                         <div class="copy-btn" @click="copyAddress">
                             <van-icon name="copy-o" />
                             复制
@@ -42,7 +45,7 @@
                     <div class="tips-list">
                         <div class="tip-item">
                             <van-icon name="info-o" />
-                            <span>请确保使用TRC20网络进行转账</span>
+                            <span>请确保使用{{ networkName }}进行转账</span>
                         </div>
                         <div class="tip-item">
                             <van-icon name="info-o" />
@@ -50,7 +53,7 @@
                         </div>
                         <div class="tip-item">
                             <van-icon name="info-o" />
-                            <span>转账成功后，余额将在1-3分钟内到账</span>
+                            <span>转账成功后，余额将在1-30分钟内到账</span>
                         </div>
                     </div>
                 </div>
@@ -60,10 +63,6 @@
             <div class="order-section">
                 <div class="section-title">订单信息</div>
                 <div class="order-info">
-                    <div class="order-item">
-                        <span class="order-label">订单号</span>
-                        <span class="order-value">{{ orderNumber }}</span>
-                    </div>
                     <div class="order-item">
                         <span class="order-label">创建时间</span>
                         <span class="order-value">{{ createTime }}</span>
@@ -77,47 +76,109 @@
 
 
         </main>
-        <!-- 操作按钮 -->
-        <div class="action-buttons">
-            <div class="refresh-btn" @click="refreshOrder">
-                <van-icon name="success" />
-                我已支付
+        <!-- 底部按钮 -->
+        <div class="footer-wapper">
+            <div class="footer-left" @click="handleCancelPayment">
+                <div class="footer-left-title">取消支付</div>
             </div>
-            <div class="cancel-btn" @click="cancelOrder">
-                取消订单
+            <div class="footer-right" @click="handlePaymentComplete">
+                我已支付
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useBasicStore } from '@/stores/basic'
+import QRCode from 'qrcode'
+import { showToast } from 'vant'
 
 const route = useRoute()
-const router = useRouter()
+const basicStore = useBasicStore()
 
-const rechargeAmount = ref(Number(route.query.amount) || 0)
-const trcAddress = ref('TRC7nYFEjK9X85UpgrJgTm3ehvFwujBMMS')
-const orderNumber = ref('')
+const selectedNetwork = ref(route.query.network as string || 'TRC20')
 const createTime = ref('')
+const qrCodeDataUrl = ref('')
+const isGeneratingQR = ref(false)
+
+// 根据选择的网络获取对应的地址
+const paymentAddress = computed(() => {
+    const paymentInfo = basicStore.paymentInfo
+    if (!paymentInfo || typeof paymentInfo === 'string' || 'msg' in paymentInfo) return ''
+
+    switch (selectedNetwork.value) {
+        case 'BTC':
+            return paymentInfo.wallet_bit || ''
+        case 'ERC20':
+            return paymentInfo.wallet_erc20 || ''
+        case 'TRC20':
+            return paymentInfo.wallet_trc20 || ''
+        default:
+            return paymentInfo.wallet_trc20 || ''
+    }
+})
+
+// 根据选择的网络获取网络名称
+const networkName = computed(() => {
+    switch (selectedNetwork.value) {
+        case 'BTC':
+            return 'BTC网络'
+        case 'ERC20':
+            return 'ERC20网络'
+        case 'TRC20':
+            return 'TRC20网络'
+        default:
+            return 'TRC20网络'
+    }
+})
+
+// 生成二维码
+const generateQRCode = async (address: string) => {
+    if (!address) return
+
+    try {
+        isGeneratingQR.value = true
+        const qrDataUrl = await QRCode.toDataURL(address, {
+            width: 200,
+            margin: 2,
+            color: {
+                dark: '#000000',
+                light: '#FFFFFF'
+            }
+        })
+        qrCodeDataUrl.value = qrDataUrl
+    } catch (error) {
+        console.error('生成二维码失败:', error)
+    } finally {
+        isGeneratingQR.value = false
+    }
+}
+
+// 监听支付地址变化，自动生成二维码
+watch(paymentAddress, (newAddress) => {
+    if (newAddress) {
+        generateQRCode(newAddress)
+    }
+})
 
 const handleBack = () => history.back()
 
 const copyAddress = async () => {
     try {
-        await navigator.clipboard.writeText(trcAddress.value)
-        console.log('地址已复制到剪贴板')
+        await navigator.clipboard.writeText(paymentAddress.value)
+        showToast({
+            message: '地址已复制到剪贴板',
+            duration: 2000,
+            position: 'bottom'
+        })
     } catch (err) {
         console.error('复制失败:', err)
     }
 }
 
-const generateOrderNumber = () => {
-    const timestamp = Date.now()
-    const random = Math.floor(Math.random() * 1000)
-    orderNumber.value = `R${timestamp}${random}`
-}
+
 
 const formatTime = () => {
     const now = new Date()
@@ -130,12 +191,29 @@ const formatTime = () => {
     createTime.value = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
 }
 
-const refreshOrder = () => console.log('刷新订单状态')
-const cancelOrder = () => router.push('/recharge')
+// 取消支付
+const handleCancelPayment = () => {
+    history.back()
+}
+
+// 我已支付 - 打开客服链接
+const handlePaymentComplete = () => {
+    const paymentInfo = basicStore.basicInfo
+    console.log(paymentInfo)
+    if (paymentInfo && typeof paymentInfo === 'object' && 'customer_service_address' in paymentInfo && typeof paymentInfo.customer_service_address === 'string' && paymentInfo.customer_service_address) {
+        // 打开新链接
+        window.open(paymentInfo.customer_service_address, '_blank')
+    } else {
+        console.log('客服地址不存在')
+    }
+}
 
 onMounted(() => {
-    generateOrderNumber()
     formatTime()
+    // 如果已有支付地址，生成二维码
+    if (paymentAddress.value) {
+        generateQRCode(paymentAddress.value)
+    }
 })
 </script>
 
@@ -154,7 +232,7 @@ onMounted(() => {
     position: absolute;
     top: 0;
     height: 7.36rem;
-    background: url("@/assets/images/topbg.png") no-repeat 100% 100%;
+            background: url("@/assets/images/topbg.webp") no-repeat 100% 100%;
     background-size: 100% 100%;
     pointer-events: none;
     width: 100%;
@@ -163,7 +241,7 @@ onMounted(() => {
 .page-content {
     flex: 1;
     overflow-y: auto;
-    padding: 0 .4rem;
+    padding: .4rem;
     position: relative;
     z-index: 1;
 }
@@ -188,34 +266,15 @@ onMounted(() => {
     }
 }
 
-.amount-section {
-    background: linear-gradient(180deg, #EA3EC5 0%, #F573B2 100%);
-    border-radius: .51rem;
-    padding: .8rem;
-    margin: .4rem 0;
-    text-align: center;
-    color: #FFFFFF;
-}
 
-.amount-title {
-    font-size: .32rem;
-    opacity: 0.9;
-    margin-bottom: .27rem;
-    font-family: 'PingFang', 'PingFang SC', sans-serif;
-}
-
-.amount-value {
-    font-size: .8rem;
-    font-weight: 600;
-    font-family: 'PingFang', 'PingFang SC', sans-serif;
-}
 
 // 支付信息卡片
 .payment-section {
     background: #FFFFFF;
-    border-radius: .51rem;
+    border-radius: .27rem;
     padding: .53rem;
     margin-bottom: .4rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .section-title {
@@ -236,8 +295,8 @@ onMounted(() => {
 }
 
 .qr-code {
-    width: 6.4rem;
-    height: 6.4rem;
+    width: 4.8rem;
+    height: 4.8rem;
     margin: 0 auto .32rem;
     border: 2px solid #E2E5F8;
     border-radius: .27rem;
@@ -247,11 +306,25 @@ onMounted(() => {
     background: #F8F9FA;
 }
 
-.qr-placeholder {
+.qr-placeholder,
+.qr-loading {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: .27rem;
+}
+
+.qr-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: .13rem;
+    }
 }
 
 .qr-text {
@@ -349,9 +422,10 @@ onMounted(() => {
 // 订单信息
 .order-section {
     background: #FFFFFF;
-    border-radius: .51rem;
+    border-radius: .27rem;
     padding: .53rem;
     margin-bottom: .4rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .order-info {
@@ -385,24 +459,49 @@ onMounted(() => {
     font-family: 'PingFang', 'PingFang SC', sans-serif;
 }
 
-// 操作按钮
-.action-buttons {
-    display: flex;
-    gap: .32rem;
-    padding:  .4rem;
-}
-
-.refresh-btn {
-    flex: 1;
+// 底部按钮
+.footer-wapper {
+    width: 100%;
+    height: 1.87rem;
+    background: #FFFFFF;
+    border-radius: .51rem .51rem 0 0;
+    box-shadow: 0px -2px 8px rgba(236, 69, 195, 0.3);
+    z-index: 30;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: .16rem;
+    padding: 0 .4rem;
+    justify-content: space-between;
+}
+
+.footer-left {
+    display: flex;
+    align-items: center;
+    margin-left: .29rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:active {
+        transform: scale(0.95);
+    }
+
+    .footer-left-title {
+        font-weight: 400;
+        font-size: .29rem;
+        color: #8D919E;
+        font-family: 'PingFang', 'PingFang SC', sans-serif;
+        margin-left: .24rem;
+    }
+}
+
+.footer-right {
+    width: 6.32rem;
     height: 1.07rem;
     background: linear-gradient(180deg, #EA3EC5 0%, #F573B2 100%);
-    border: none;
     border-radius: .53rem;
-    font-size: .37rem;
+    text-align: center;
+    line-height: 1.07rem;
+    font-weight: 500;
+    font-size: .4rem;
     color: #FFFFFF;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -413,26 +512,9 @@ onMounted(() => {
         transform: scale(0.95);
         background: linear-gradient(180deg, #D032A8 0%, #E065A0 100%);
     }
-}
 
-.cancel-btn {
-    flex: 1;
-    height: 1.07rem;
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
-    border-radius: .53rem;
-    font-size: .37rem;
-    color: #33384B;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    user-select: none;
-    text-align: center;
-    line-height: 1.07rem;
-    font-family: 'PingFang', 'PingFang SC', sans-serif;
-
-    &:active {
-        transform: scale(0.95);
-        background: #F5F5F5;
+    &:hover {
+        background: linear-gradient(180deg, #F045D5 0%, #F783C2 100%);
     }
 }
 </style>

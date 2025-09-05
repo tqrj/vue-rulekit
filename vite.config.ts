@@ -24,6 +24,8 @@ export default defineConfig({
   server: {
     port: 3000,
     host: '0.0.0.0',
+    allowedHosts: true   // 👈 允许所有外部域名访问
+
   },
   build: {
     target: 'es2015',

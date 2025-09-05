@@ -13,25 +13,25 @@
       <van-tabbar-item to="/personal">
         <template #icon="props">
           <!-- 收藏图标 -->
-          <img v-if="!props.active" src="@/assets/images/shoucang.png" alt="">
-          <img src="@/assets/images/shoucang-active.png" v-else alt="">
+          <img v-if="!props.active" src="@/assets/images/shoucang.svg" alt="">
+          <img src="@/assets/images/shoucang-active.svg" v-else alt="">
         </template>
         <span class="nav-text">{{ $t('tabbar.discover') }}</span>
       </van-tabbar-item>
-      <van-tabbar-item url="https://www.baidu.com">
+      <van-tabbar-item :url="basicStore.customerServiceAddress || '#'">
         <template #icon="props">
           <!-- 客服标 -->
           <img v-if="!props.active" src="@/assets/images/play.svg" alt="">
           <img src="@/assets/images/play-active.svg" v-else alt="">
 
         </template>
-        <span class="nav-text">{{ $t('tabbar.featured') }}</span>
+        <span class="nav-text">客服</span>
       </van-tabbar-item>
       <van-tabbar-item to="/profile">
         <template #icon="props">
           <!-- 个人图标 -->
-          <img v-if="!props.active" src="@/assets/images/my.png" alt="">
-          <img src="@/assets/images/my-active.png" v-else alt="">
+          <img v-if="!props.active" src="@/assets/images/my.svg" alt="">
+          <img src="@/assets/images/my-active.svg" v-else alt="">
         </template>
         <span class="nav-text">{{ $t('tabbar.profile') }}</span>
       </van-tabbar-item>
@@ -42,8 +42,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useBasicStore } from '@/stores/basic'
 
 const route = useRoute()
+const basicStore = useBasicStore()
 
 // 根据当前路由计算active状态
 const active = computed(() => {

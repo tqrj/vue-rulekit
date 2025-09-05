@@ -87,7 +87,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 import { getInvitationRecords, getInvitationConsumerRecords } from '@/api/home'
 import { formatTime } from '@/utils/date'
-import avatar from '@/assets/images/meinv.png'
+import avatar from '@/assets/images/meinv.webp'
 
 const activeTab = ref('invite')
 const startX = ref(0)

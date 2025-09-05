@@ -3,7 +3,7 @@
     <!-- 顶部区域 -->
     <header class="page-header">
       <!-- 导航栏 -->
-      <TopNav :active-index="activeNavIndex" @nav-change="handleNavChange" />
+      <TopNav :active-index="activeNavIndex" @nav-change="handleNavChange" @notice-click="handleNoticeClick" />
     </header>
     <main class="page-content">
       <!-- 轮播图 -->
@@ -13,7 +13,7 @@
       <!-- 匹配成功通知  -->
       <MatchSuccessNotice :notice-list="noticeList" />
       <!-- 精选陪玩 -->
-      <FeaturedPlaymates @playmate-click="handlePlaymateClick" />
+      <FeaturedPlaymates ref="featuredPlaymatesRef" @playmate-click="handlePlaymateClick" />
     </main>
 
     <!-- 底部Tabbar -->
@@ -35,13 +35,19 @@ import MatchRecommend from '@/components/home/MatchRecommend.vue'
 import MatchSuccessNotice from '@/components/home/MatchSuccessNotice.vue'
 import FeaturedPlaymates from '@/components/home/FeaturedPlaymates.vue'
 import AnnouncementModal from '@/components/common/AnnouncementModal.vue'
-import { announcementUtils } from '@/utils/storage'
-import bannerImage from '@/assets/images/banner.png'
+import bannerImage from '@/assets/images/banner.webp'
 import { useBasicStore } from '../stores/basic'
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 
 // 导航栏当前索引
 const activeNavIndex = ref(0)
+
+// 路由实例
+const router = useRouter()
+
+// FeaturedPlaymates组件引用
+const featuredPlaymatesRef = ref()
 
 // 公告弹窗相关
 const showAnnouncement = ref(false)
@@ -57,33 +63,55 @@ const basicStore = useBasicStore()
 const bannerList = computed(() => {
   const storeBannerList = basicStore.bannerList
   if (storeBannerList && storeBannerList.length > 0) {
-    // 将store中的字符串数组转换为组件需要的对象格式
-    return storeBannerList.map((imageUrl, index) => ({
-      image: imageUrl,
-      alt: `Banner ${index + 1}`
-    }))
-  } else {
-    // 使用默认数据
-    return [
-      { image: bannerImage, alt: 'Banner 1' },
-    ]
+    // 检查数据结构类型，支持向后兼容
+    const firstItem = storeBannerList[0]
+    if (typeof firstItem === 'string') {
+      // 旧格式：string[]，转换为新格式
+      return (storeBannerList as unknown as string[]).map((imageUrl, index) => ({
+        id: `banner_${index}`,
+        image: imageUrl,
+        alt: `Banner ${index + 1}`
+      }))
+    } else if (firstItem && typeof firstItem === 'object' && 'url' in firstItem) {
+      // 新格式：Array<{id, url}>
+      return (storeBannerList as Array<{ id: string | number, url: string }>).map((banner, index) => ({
+        id: banner.id,
+        image: banner.url,
+        alt: `Banner ${index + 1}`
+      }))
+    }
   }
+
+  // 使用默认数据
+  return [
+    { id: 'default', image: bannerImage, alt: 'Banner 1' },
+  ]
 })
 
 // 匹配推荐数据
 const matchList = ref([
-  { title: '玩伴匹配', desc: '5秒 速配游戏cp' },
-  { title: '心动信号', desc: '一键即发' }
+  { title: '搜索匹配', desc: 'AI 智能搜索' },
+  { title: '心动信号', desc: '一键即发' },
 ])
 
 // 通知列表数据
-const noticeList = ref([
-  '赵小星星 玩家 与 张三 玩家匹配成功',
-  '赵小星星 玩家 与 李四 玩家匹配成功'
-])
+const noticeList = computed(() => {
+  // 从基础信息中获取notice_content
+  const storeNoticeContent = basicStore.noticeContent
+  if (storeNoticeContent && storeNoticeContent.trim() !== '') {
+    // 如果notice_content不为空，将其作为通知内容
+    return storeNoticeContent
+  } else {
+    // 如果notice_content为空，返回空字符串
+    return ''
+  }
+})
 
-
-
+const handleNoticeClick = () => {
+  // 显示公告弹窗
+  announcementContent.value = basicStore.noticeContent
+  showAnnouncement.value = true
+}
 // 导航切换事件
 const handleNavChange = (index: number) => {
   activeNavIndex.value = index
@@ -93,11 +121,37 @@ const handleNavChange = (index: number) => {
 // 匹配推荐点击事件
 const handleMatchClick = (item: any, index: number) => {
   console.log('点击匹配推荐:', item, index)
+
+  // 根据不同的匹配推荐项跳转到不同页面
+  if (index=== 0) {
+    // 打开FeaturedPlaymates组件中的筛选组件
+    console.log('打开搜索组件')
+    if (featuredPlaymatesRef.value) {
+      featuredPlaymatesRef.value.openFilter()
+    }
+  } else if (item.title === '心动信号') {
+    // 跳转到心动信号页面
+    console.log('跳转到心动信号页面')
+    // 这里可以根据实际需求跳转到相应页面
+    // router.push({ name: 'HeartSignalPage' })
+  }
 }
 
 // 精选陪玩点击事件
 const handlePlaymateClick = (playmate: any, index: number) => {
-  console.log('点击精选陪玩:', playmate, index)
+  console.log('111点击精选陪玩', playmate)
+
+  // 使用原始的Girl结构体数据
+  const originalGirl = playmate.originalGirl || playmate
+
+  // 将原始的Girl结构体数据存储到localStorage中
+  localStorage.setItem('currentPlaymateData', JSON.stringify(originalGirl))
+
+  // 跳转到陪玩详情页面
+  router.push({
+    name: 'PlayDetail',
+    params: { id: playmate.id }
+  })
 }
 
 // 公告弹窗处理函数
@@ -162,7 +216,7 @@ onMounted(() => {
   position: absolute;
   top: 0;
   height: 7.36rem;
-  background: url("@/assets/images/topbg.png") no-repeat 100% 100%;
+          background: url("@/assets/images/topbg.webp") no-repeat 100% 100%;
   background-size: 100% 100%;
   pointer-events: none;
   width: 100%;

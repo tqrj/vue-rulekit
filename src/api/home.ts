@@ -1,5 +1,5 @@
 import { post, get, del } from '../utils/request'
-import type { BasicInfoResponse, UserInfoResponse, ApiResponse, LoginResponse, VipPackagesResponse, GirlsResponse, GirlsQueryParams, FavoriteResponse, FavoritesResponse } from '../types/api'
+import type { BasicInfoResponse, UserInfoResponse, ApiResponse, LoginResponse, VipPackagesResponse, GirlsResponse, GirlsQueryParams, FavoriteResponse, FavoritesResponse, BrowseRecordsResponse, ConsumerRecordsQueryParams, ConsumerRecordsResponse, InvitationStatsResponse, ArticleDetailResponse } from '../types/api'
 
 // 用户登录
 export const userLogin = (params: { data: string }) => {
@@ -98,6 +98,21 @@ export const getVipPackages = (): Promise<VipPackagesResponse> => {
     return get<VipPackagesResponse>('/api/info/vip-packages')
 }
 
+// 获取用户消费记录
+export const getUserConsumerRecords = (params: ConsumerRecordsQueryParams): Promise<ConsumerRecordsResponse> => {
+    return get<ConsumerRecordsResponse>('/api/user/consumer-records', params)
+}
+
+// 轮播图点击统计
+export const bannerClick = (id: string | number): Promise<ApiResponse> => {
+    return post<ApiResponse>(`/api/banners/${id}/click`)
+}
+
+// 购买/切换VIP
+export const switchVip = (packageId: number): Promise<ApiResponse<{ message: string }>> => {
+    return post<ApiResponse<{ message: string }>>('/api/user/switch-vip', { package_id: packageId })
+}
+
 // 获取女孩列表
 export const getGirls = (params: GirlsQueryParams): Promise<GirlsResponse> => {
     return get<GirlsResponse>('/api/girls', params)
@@ -119,4 +134,29 @@ export const getFavorites = (params: {
   limit: number
 }): Promise<FavoritesResponse> => {
   return get<FavoritesResponse>('/api/favorites', params)
+}
+
+// 添加浏览记录
+export const addBrowseRecord = (id: string): Promise<ApiResponse<{ message: string }>> => {
+    return post<ApiResponse<{ message: string }>>(`/api/browse/${id}`)
+}
+
+// 获取浏览记录列表
+export const getBrowseRecords = (): Promise<BrowseRecordsResponse> => {
+  return get<BrowseRecordsResponse>('/api/browse')
+}
+
+// 清空浏览记录
+export const clearBrowseRecords = (): Promise<ApiResponse<{ message: string }>> => {
+  return del<ApiResponse<{ message: string }>>('/api/browse')
+}
+
+// 获取邀请统计
+export const getInvitationStats = (): Promise<InvitationStatsResponse> => {
+  return get<InvitationStatsResponse>('/api/user/invitation-stats')
+}
+
+// 获取文章详情
+export const getArticleDetail = (params: { id?: number }): Promise<ArticleDetailResponse> => {
+  return get<ArticleDetailResponse>('/api/articles/detail', params)
 }

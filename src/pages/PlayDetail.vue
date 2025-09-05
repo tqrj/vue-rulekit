@@ -13,16 +13,14 @@
                 <!-- 用户基本信息 -->
                 <div class="user-wapper">
                     <UserAvatar
-                        :avatar-src="playmateData.media && playmateData.media.length > 0 ? playmateData.media[0] : '/src/assets/images/meinv.png'"
+                        :avatar-src="playmateData.media && playmateData.media.length > 0 ? playmateData.media[0] : '/src/assets/images/meinv.webp'"
                         :alt="playmateData.channel_name" />
                     <UserInfo :user-name="playmateData.id" gender="female" />
                     <UserGroup :location="`${playmateData.province}${playmateData.city ? '·' + playmateData.city : ''}`"
                         :user-id="playmateData.id" @copy="handleCopyId" />
                     <div class="user-line"></div>
                 </div>
-                <!-- 交友宣言 -->
-                <UserDeclaration title="交友宣言"
-                    :content="playmateData.filterText" />
+
                 <!-- 基本信息 -->
                 <BasicInfo title="基本信息" :info-items="[
                     { label: '年龄', value: `${playmateData.age}岁`, type: 'age' },
@@ -34,7 +32,7 @@
                     { label: '籍贯', value: `${playmateData.province}${playmateData.city}` },
                     { label: '职业', value: playmateData.job || '未知' },
                     { label: '罩杯', value: playmateData.bra_size || '未知' },
-                    { label: '特殊标签', value: `${playmateData.virgin ? '非处' : '处女'} | ${playmateData.no_condom_after_test ? '可无套' : '戴套'}` }
+                    { label: '特殊标签', value: `${playmateData.virgin ? '处女' : '非处'} | ${playmateData.no_condom_after_test ? '可无套' : '戴套'}` }
                 ]" />
                 <div class="user-line"></div>
                 <!-- 个人动态 -->
@@ -47,21 +45,23 @@
                     videoSrc: video,
                     alt: `${playmateData.channel_name}的视频认证${index + 1}`
                 })) : []" v-show="playmateData.video && playmateData.video.length > 0" />
+                <!-- 交友宣言 -->
+                <UserDeclaration title="交友宣言" :content="playmateData.filterText" />
             </div>
         </main>
         <div class="footer-wapper">
-            <div class="footer-left">
-                <img src="@/assets/images/collet.png" class="footer-left-collection" alt="">
-                <div class="footer-left-collection-title">收藏</div>
+            <div class="footer-left" @click="handleToggleFavorite">
+                <img v-if="isCollected" src="@/assets/images/shoucang-active.svg" class="footer-left-collection" alt="">
+                <img v-else src="@/assets/images/collet.webp" class="footer-left-collection" alt="">
+                <div class="footer-left-collection-title">{{ isCollected ? '已收藏' : '收藏' }}</div>
             </div>
             <div class="footer-like" @click="handleChat">私聊TA</div>
-
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import PlayCarousel from '@/components/play/PlayCarousel.vue'
 import UserAvatar from '@/components/play/UserAvatar.vue'
@@ -72,10 +72,15 @@ import BasicInfo from '@/components/play/BasicInfo.vue'
 import UserMarks from '@/components/play/UserMarks.vue'
 import UserDynamic from '@/components/play/UserDynamic.vue'
 import UserVideo from '@/components/play/UserVideo.vue'
+import { addBrowseRecord, toggleFavorite, removeFavorite } from '@/api/home'
+import { useBasicStore } from '@/stores/basic'
 
 
 // 路由实例
 const route = useRoute()
+
+// 获取basic store
+const basicStore = useBasicStore()
 
 // 接收传递过来的数据
 const playmateData = ref({
@@ -95,11 +100,14 @@ const playmateData = ref({
     filterText: ''
 })
 
+// 收藏状态
+const isCollected = ref(false)
+
 // 页面加载时获取数据
-onMounted(() => {
-    // 从sessionStorage中获取传递的数据
+onMounted(async () => {
+    // 从localStorage中获取传递的数据
     try {
-        const storedData = sessionStorage.getItem('currentPlaymateData')
+        const storedData = localStorage.getItem('currentPlaymateData')
         if (storedData) {
             const parsedData = JSON.parse(storedData)
             playmateData.value = {
@@ -118,11 +126,21 @@ onMounted(() => {
                 video: parsedData.video || [],
                 filterText: parsedData.filterText || ''
             }
-
             console.log('接收到的陪玩数据:', playmateData.value)
+            // 添加浏览记录
+            try {
+                await addBrowseRecord(playmateData.value.id)
+                console.log('浏览记录添加成功')
+            } catch (error) {
+                console.error('添加浏览记录失败:', error)
+            }
 
-            // 清除sessionStorage中的数据，避免数据泄露
-            sessionStorage.removeItem('currentPlaymateData')
+            // 检查是否已收藏
+            try {
+                await checkFavoriteStatus()
+            } catch (error) {
+                console.error('检查收藏状态失败:', error)
+            }
         } else {
             console.warn('未找到陪玩数据，可能需要重新选择')
         }
@@ -130,6 +148,8 @@ onMounted(() => {
         console.error('解析陪玩数据失败:', error)
     }
 })
+
+
 
 // 返回上一页
 const handleBack = () => {
@@ -161,8 +181,62 @@ const handleCopyId = (userId: string) => {
 
 // 处理私聊
 const handleChat = () => {
-    // 这里可以添加私聊逻辑
     console.log('点击私聊')
+    
+    // 获取客服地址
+    const customerServiceAddress = basicStore.customerServiceAddress
+    
+    if (customerServiceAddress) {
+        console.log('打开客服链接:', customerServiceAddress)
+        // 在新窗口中打开客服链接
+        window.open(customerServiceAddress, '_blank')
+    } else {
+        console.warn('客服地址未配置')
+        // 可以显示提示信息
+        alert('客服地址未配置，请联系管理员')
+    }
+}
+
+// 检查收藏状态
+const checkFavoriteStatus = async () => {
+    try {
+        // 从localStorage中获取收藏列表
+        const favorites = JSON.parse(localStorage.getItem('favorites') || '[]')
+        isCollected.value = favorites.includes(playmateData.value.id)
+        console.log('收藏状态:', isCollected.value)
+    } catch (error) {
+        console.error('检查收藏状态失败:', error)
+        isCollected.value = false
+    }
+}
+
+// 处理收藏/取消收藏
+const handleToggleFavorite = async () => {
+    try {
+        if (isCollected.value) {
+            // 取消收藏
+            await removeFavorite(playmateData.value.id)
+            isCollected.value = false
+            // 从localStorage中移除
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]')
+            const newFavorites = favorites.filter((id: string) => id !== playmateData.value.id)
+            localStorage.setItem('favorites', JSON.stringify(newFavorites))
+            console.log('取消收藏成功')
+        } else {
+            // 添加收藏
+            await toggleFavorite(playmateData.value.id)
+            isCollected.value = true
+            // 添加到localStorage中
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]')
+            if (!favorites.includes(playmateData.value.id)) {
+                favorites.push(playmateData.value.id)
+                localStorage.setItem('favorites', JSON.stringify(favorites))
+            }
+            console.log('收藏成功')
+        }
+    } catch (error) {
+        console.error('收藏操作失败:', error)
+    }
 }
 </script>
 

@@ -6,72 +6,59 @@
             <div class="title-line"></div>
         </div>
 
-        <div class="rights-table">
-            <!-- 表头 -->
-            <div class="table-header">
-                <div class="header-cell benefit-cell">权益内容</div>
-                <div class="header-cell level-cell" v-for="level in membershipLevels" :key="level.id">
-                    <img :src="getLevelIcon(level.id)" :alt="level.name" class="level-icon">
-                    <div class="level-name">{{ level.name }}</div>
+        <div class="rights-content">
+            <div class="current-package" v-if="currentPackage">
+                <div class="package-info">
+                    <div class="package-level">{{ currentPackage.level_name }} · {{ currentPackage.days }}天</div>
                 </div>
-            </div>
-
-            <!-- 权益行 -->
-            <div class="table-row" v-for="benefit in benefits" :key="benefit.id">
-                <div class="header-cell benefit-cell">{{ benefit.name }}</div>
-                <div class="header-cell check-cell" v-for="level in membershipLevels" :key="level.id">
-                    <img :src="getBenefitStatus(benefit.id, level.id) ? '/src/assets/images/yes.png' : '/src/assets/images/no.png'"
-                        :alt="getBenefitStatus(benefit.id, level.id) ? '支持' : '不支持'" class="check-icon">
-                </div>
+                <div class="package-description" v-html="formattedDescription"></div>
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-interface MembershipLevel {
-    id: number
-    name: string
+interface Props {
+    currentLevel?: number // 当前选中的VIP等级
 }
 
-interface Benefit {
-    id: number
-    name: string
-    levels: number[] // 支持该权益的会员等级ID数组
-}
+const props = withDefaults(defineProps<Props>(), {
+    currentLevel: () => 0
+})
 
-// 会员等级数据
-const membershipLevels: MembershipLevel[] = [
-    { id: 0, name: '普通会员' },
-    { id: 1, name: '黄金会员' },
-    { id: 2, name: '星钻会员' }
-]
+import { computed } from 'vue'
+import { useVipStore } from '@/stores/vip'
+import type { VipPackage } from '@/types/api'
 
-// 权益数据
-const benefits: Benefit[] = [
-    { id: 1, name: '权益名称权益名称', levels: [0, 2] },
-    { id: 2, name: '权益名称权益名称', levels: [0, 1, 2] },
-    { id: 3, name: '权益名称权益名称', levels: [1, 2] },
-    { id: 4, name: '权益名称权益名称', levels: [1, 2] },
-    { id: 5, name: '权益名称权益名称', levels: [1, 2] },
-    { id: 6, name: '权益名称权益名称', levels: [1, 2] }
-]
+const vipStore = useVipStore()
 
-// 获取等级图标
-const getLevelIcon = (levelId: number): string => {
-    const iconMap: Record<number, string> = {
-        0: '/src/assets/images/qy0.png',
-        1: '/src/assets/images/qy1.png',
-        2: '/src/assets/images/qy2.png'
+// 获取当前选中的VIP套餐
+const currentPackage = computed(() => {
+    // 根据传入的currentLevel获取对应的套餐
+    if (props.currentLevel > 0) {
+        return vipStore.sortedPackages.find(pkg => pkg.level === props.currentLevel)
     }
-    return iconMap[levelId] || '/src/assets/images/qy0.png'
-}
+    // 如果没有传入等级或等级为0，返回第一个套餐
+    return vipStore.sortedPackages[0]
+})
 
-// 判断某个权益是否支持某个会员等级
-const getBenefitStatus = (benefitId: number, levelId: number): boolean => {
-    const benefit = benefits.find(b => b.id === benefitId)
-    return benefit ? benefit.levels.includes(levelId) : false
-}
+// 解析描述内容为行数组
+const descriptionLines = computed(() => {
+    if (!currentPackage.value?.description) return []
+    
+    return currentPackage.value.description
+        .split('\n')
+        .filter(line => line.trim())
+        .map(line => line.trim())
+})
+
+// 格式化描述内容，添加换行和缩进
+const formattedDescription = computed(() => {
+    if (!currentPackage.value?.description) return ''
+    return currentPackage.value.description
+        .replace(/\n/g, '<br>') // 替换换行符为<br>
+        .replace(/\t/g, '&nbsp;&nbsp;&nbsp;&nbsp;') // 替换制表符为空格
+})
 </script>
 
 <style lang="less" scoped>
@@ -109,66 +96,38 @@ const getBenefitStatus = (benefitId: number, levelId: number): boolean => {
     }
 }
 
-.rights-table {
-    padding: 0 .27rem;
+.rights-content {
+    padding: 0 .4rem .4rem .4rem;
 }
 
-.table-header {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+.current-package {
     background: rgba(255, 255, 255, 0.1);
-    align-items: center;
-    border-radius: 6px;
+    border-radius: .27rem;
+    padding: .53rem;
 }
 
-.table-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    align-items: center;
+.package-info {
+    margin-bottom: .43rem;
 }
 
-.header-cell {
-    text-align: center;
+.package-level {
     font-size: .32rem;
-    font-weight: 600;
-    color: #FFFFFF;
-    font-family: 'PingFang', 'PingFang SC', sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: .2rem;
-}
-
-.benefit-cell {
-    text-align: left;
-    justify-content: flex-start;
-    font-weight: 400;
     color: #f6f6ff98;
+    font-family: 'PingFang', 'PingFang SC', sans-serif;
+    padding: .16rem .27rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: .2rem;
+    display: inline-block;
 }
 
-.level-cell {
-    flex-direction: column;
-    padding: .32rem 0;
-}
-
-.check-cell {
-    flex-direction: column;
-    padding: .48rem 0;
-}
-
-.level-icon {
-    width: .48rem;
-    height: .45rem;
-}
-
-.level-name {
-    font-size: .28rem;
-    font-weight: 500;
-}
-
-.check-icon {
-    width: .4rem;
-    height: .4rem;
+.package-description {
+    font-size: .32rem;
+    color: #f6f6ff98;
+    font-family: 'PingFang', 'PingFang SC', sans-serif;
+    line-height: 1.5;
+    
+    :deep(br) {
+        margin-bottom: .27rem;
+    }
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-    <div class="invite-card">
+    <div class="invite-card" @click="handleBtnShare">
         <div class="invite-content">
             <div class="invite-title">
                 <span>喊上搭子来</span>
@@ -9,9 +9,9 @@
                 <span>奖励翻倍</span>
                 <span>更热闹！</span>
             </div>
-                         <div class="invite-btn" @click="handleInvite">
-                 立即分享
-             </div>
+            <div class="invite-btn" @click="handleInvite">
+                邀请明细
+            </div>
         </div>
     </div>
 </template>
@@ -24,11 +24,15 @@ const emit = defineEmits<{
 const handleInvite = () => {
     emit('invite')
 }
+
+const handleBtnShare = () => {
+    emit('share')
+}
 </script>
 
 <style lang="less" scoped>
 .invite-card {
-    background: url("@/assets/images/yq.png") no-repeat center;
+            background: url("@/assets/images/yq.webp") no-repeat center;
     background-size: cover;
     border-radius: .37rem;
     height: 2.91rem;
@@ -46,7 +50,7 @@ const handleInvite = () => {
 .invite-title {
     font-family: 'PingFang', 'PingFang SC', sans-serif;
     margin-left: 1.09rem;
-    padding-top:.27rem;
+    padding-top: .27rem;
 }
 
 .invite-title span:nth-child(1) {
@@ -84,8 +88,8 @@ const handleInvite = () => {
 }
 
 
-.invite-btn{
-    background: url("@/assets/images/share.png") no-repeat center;
+.invite-btn {
+            background: url("@/assets/images/share.webp") no-repeat center;
     background-size: 100% 100%;
     width: 1.55rem;
     height: .53rem;

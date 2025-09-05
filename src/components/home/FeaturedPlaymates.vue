@@ -35,7 +35,7 @@
                     @click="handlePlaymateClick(playmate, index)">
                     <!-- 位置标签 -->
                     <div class="location-tag">
-                        <img src="@/assets/images/ipicon.png" class="ip-icon" alt="">
+                        <img src="@/assets/images/ipicon.webp" class="ip-icon" alt="">
                         <span>{{ playmate.location }}</span>
                     </div>
                     <!-- 日期 -->
@@ -47,7 +47,7 @@
 
                     <!-- 头像 -->
                     <div class="avatar-wrapper">
-                        <img :src="playmate.avatar || '/src/assets/images/meinv.png'" class="avatar" alt="">
+                        <img :src="playmate.avatar || '/src/assets/images/meinv.webp'" class="avatar" alt="">
                         <div class="date">{{ formatDateOnly(playmate.created_at || '') }}</div>
 
                     </div>
@@ -59,7 +59,7 @@
                             <div class="tag age-tag" :class="playmate.gender">{{ playmate.age }}岁</div>
                             <div class="tag zodiac-tag">{{ playmate.bra_size }}</div>
                             <div class="tag height-tag">{{ playmate.height }}</div>
-                            <div class="tag special-tag virgin-tag">{{ playmate.virgin ? '非处' : '处女' }}</div>
+                            <div class="tag special-tag virgin-tag">{{ playmate.virgin ? '处女' : '非处' }}</div>
                             <div class="tag special-tag condom-tag">{{ playmate.no_condom_after_test ? '可无套' : '戴套' }}
                             </div>
                         </div>
@@ -79,6 +79,7 @@ import { showConfirmDialog, showToast } from 'vant'
 import type { Girl } from '@/types/api'
 import FilterModal from '@/components/home/FilterModal.vue'
 import { formatDateOnly } from '@/utils/date'
+import { useBasicStore } from '@/stores/basic'
 
 // ==================== 类型定义 ====================
 interface Playmate {
@@ -97,6 +98,7 @@ interface Playmate {
     isNew?: boolean
     animationDelay?: number
     created_at?: string
+    originalGirl?: Girl  // 添加原始Girl数据字段
 }
 
 interface FilterParams {
@@ -120,6 +122,9 @@ interface Emits {
 // ==================== 组件定义 ====================
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
+
+// 获取 basic store
+const basicStore = useBasicStore()
 
 // ==================== 响应式状态 ====================
 // 数据相关
@@ -188,7 +193,8 @@ const transformGirlToPlaymate = (girl: Girl): Playmate => {
         bra_size: girl.bra_size,
         virgin: girl.virgin || false,
         no_condom_after_test: girl.no_condom_after_test || false,
-        created_at: girl.created_at || ''
+        created_at: girl.created_at || '',
+        originalGirl: girl // 保存原始Girl数据
     }
 }
 
@@ -219,19 +225,25 @@ const loadData = async (filters: FilterParams = {}, isLoadMore = false) => {
 
         if (result.code === 200 && result.data.list) {
             const newPlaymates = result.data.list.map(transformGirlToPlaymate)
-
             if (newPlaymates.length > 0) {
                 // 为新数据添加动画标记
                 const newPlaymatesWithAnimation = addAnimationMarkers(newPlaymates)
-
                 if (isLoadMore) {
                     // 加载更多：追加数据
                     localPlaymatesList.value.push(...newPlaymatesWithAnimation)
                 } else {
                     // 首次加载或筛选：替换数据
                     localPlaymatesList.value = newPlaymatesWithAnimation
-                }
 
+                }
+                // 第一次请求成功时，将女孩数据存储到 store 中
+                if (!basicStore.hasGirlsData()) {
+                    // 从女孩数据中随机取一条数据存储到 store 中
+                    const randomIndex = Math.floor(Math.random() * result.data.list.length)
+                    const randomGirl = result.data.list[randomIndex]
+                    basicStore.setGirlsList([randomGirl]) // 只存储一条随机数据
+                    console.log('已随机选择一条女孩数据存储到 store 中:', randomGirl)
+                }
                 // 更新总数
                 total.value = result.data.total || 0
 
@@ -256,11 +268,7 @@ const loadData = async (filters: FilterParams = {}, isLoadMore = false) => {
             // 加载更多失败时回退页码
             page.value--
         }
-        if (!isLoadMore) {
-            finished.value = true
-        }
-
-        throw err
+        finished.value = true
     } finally {
         loading.value = false
     }
@@ -358,7 +366,6 @@ const handleFilterConfirm = async (filters: any) => {
 
     } catch (err) {
         console.error('筛选失败:', err)
-        showToast('筛选失败，请重试')
     } finally {
         // 确保筛选状态正确
         isFiltering.value = false
@@ -368,6 +375,7 @@ const handleFilterConfirm = async (filters: any) => {
 // ==================== 事件处理 ====================
 // 陪玩点击
 const handlePlaymateClick = (playmate: Playmate, index: number) => {
+    console.log('222点击精选陪玩', playmate)
     emit('playmate-click', playmate, index)
 }
 
@@ -409,6 +417,12 @@ const handleFavoriteClick = async (playmate: Playmate) => {
 const initData = async () => {
     await loadData()
 }
+
+// ==================== 暴露方法给父组件 ====================
+defineExpose({
+    openFilter
+})
+
 // ==================== 生命周期 ====================
 onMounted(() => {
     // initData()
@@ -796,6 +810,6 @@ onMounted(() => {
     bottom: 0;
     background: rgba(102, 102, 102, 0.5);
     padding: 0.08rem 0.12rem;
-    border-radius: 0.37rem  0 0 0;
+    border-radius: 0.37rem 0 0 0;
 }
 </style>

@@ -1,18 +1,44 @@
 <template>
     <div class="card-tabs">
         <div class="card-tab">
-            <div class="card-tab-title">12人</div>
+            <div class="card-tab-title">{{ invitationStats.invited_user_count || 0 }}人</div>
             <div class="card-tab-subtitle">累计邀请好友</div>
         </div>
         <div class="card-tab">
-            <div class="card-tab-title">¥888</div>
+            <div class="card-tab-title">{{ invitationStats.total_recharge || '0' }}U</div>
             <div class="card-tab-subtitle">累计收益</div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-// 当前组件只用于显示统计卡片，不需要交互逻辑
+import { ref, onMounted } from 'vue'
+import { getInvitationStats } from '@/api/home'
+import type { InvitationStats } from '@/types/api'
+
+// 邀请统计数据
+const invitationStats = ref<InvitationStats>({
+  invited_user_count: 0,
+  total_recharge: '0'
+})
+
+// 获取邀请统计数据
+const fetchInvitationStats = async () => {
+  try {
+    const response = await getInvitationStats()
+    if (response.code === 200) {
+      invitationStats.value = response.data
+      console.log('获取邀请统计成功:', response.data)
+    }
+  } catch (error) {
+    console.error('获取邀请统计失败:', error)
+  }
+}
+
+// 组件挂载时获取数据
+onMounted(() => {
+  fetchInvitationStats()
+})
 </script>
 
 <style lang="less" scoped>
@@ -31,13 +57,13 @@
 
 .card-tab {
     height: 2.19rem;
-    background: url('@/assets/images/mx.png') no-repeat center center;
+            background: url('@/assets/images/mx.webp') no-repeat center center;
     background-size: 100% 100%;
     flex: 1;
 }
 
 .card-tab:nth-child(2) {
-    background: url('@/assets/images/sy.png') no-repeat center center;
+            background: url('@/assets/images/sy.webp') no-repeat center center;
     background-size: 100% 100%;
 }
 

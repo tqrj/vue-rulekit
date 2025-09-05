@@ -12,7 +12,13 @@
       </div>
     </div>
     <div class="top-nav-right">
-      <img src="@/assets/images/xiaoxi.svg" class="iconNotice" alt="">
+      <img 
+        src="@/assets/images/xiaoxi.svg" 
+        class="iconNotice" 
+        alt=""
+        @click="handleNoticeClick"
+        style="cursor: pointer;"
+      >
     </div>
   </div>
 </template>
@@ -27,7 +33,10 @@ interface Props {
 interface Emits {
   (e: 'nav-change', index: number): void
 }
-
+interface Emits {
+  (e: 'nav-change', index: number): void
+  (e: 'notice-click'): void  // 新增公告点击事件
+}
 const props = withDefaults(defineProps<Props>(), {
   activeIndex: 0
 })
@@ -35,7 +44,9 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<Emits>()
 
 const navItems = ['首页']
-
+const handleNoticeClick = () => {
+  emit('notice-click')
+}
 const handleNavClick = (index: number) => {
   emit('nav-change', index)
 }

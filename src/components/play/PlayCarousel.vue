@@ -27,7 +27,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
     carouselItems: () => [
-        { id: 1, src: '/src/assets/images/lunbo.png' },
+        { id: 1, src: '/src/assets/images/lunbo.webp' },
     ]
 })
 

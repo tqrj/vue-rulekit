@@ -24,16 +24,14 @@
                     <!-- VIP用户可以播放 -->
                     <div v-if="isVipUser" class="play-icon">▶</div>
                     <!-- 非VIP用户提示开通 -->
-                    <div v-else class="vip-lock">
+                    <div v-else class="vip-lock" @click="goToVipPage">
                         <van-icon name="lock" class="lock-icon" />
                         <div class="vip-text">开通VIP</div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="more-video" v-if="!showAll && props.videoItems.length > 4" @click="handleShowMore">
-            <div class="more-video-title">查看更多</div>
-        </div>
+  
         
         <!-- 全屏播放器组件 -->
         <FullscreenVideoPlayer
@@ -51,7 +49,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import lunboImg from '@/assets/images/lunbo.png'
+import { useRouter } from 'vue-router'
+import lunboImg from '@/assets/images/lunbo.webp'
 import FullscreenVideoPlayer from './FullscreenVideoPlayer.vue'
 import { useUserStore } from '@/stores/user'
 
@@ -73,11 +72,11 @@ const props = withDefaults(defineProps<Props>(), {
     ]
 })
 
-// 获取用户store
+// 获取用户store和路由
 const userStore = useUserStore()
+const router = useRouter()
 
-// 控制显示状态
-const showAll = ref(false)
+
 
 // 视频播放状态管理
 const videoPlayingStates = ref<{ [key: number]: boolean }>({})
@@ -100,17 +99,9 @@ const isVipUser = computed(() => {
 
 // 计算显示的图片数量
 const displayedItems = computed(() => {
-    if (showAll.value) {
-        return props.videoItems
-    } else {
-        return props.videoItems.slice(0, 4)
-    }
+    return props.videoItems
 })
 
-// 处理查看更多
-const handleShowMore = () => {
-    showAll.value = true
-}
 
 // 处理遮罩层点击
 const handleOverlayClick = (item: VideoItem, index: number) => {
@@ -188,6 +179,11 @@ onMounted(() => {
 onUnmounted(() => {
     // 可以在这里添加其他清理逻辑
 })
+
+// 跳转到VIP页面
+const goToVipPage = () => {
+    router.push({ name: 'Vip' })
+}
 </script>
 
 <style lang="less" scoped>
@@ -256,6 +252,16 @@ onUnmounted(() => {
                 align-items: center;
                 justify-content: center;
                 gap: .2rem;
+                cursor: pointer;
+                transition: all 0.3s ease;
+
+                &:hover {
+                    transform: scale(1.05);
+                }
+
+                &:active {
+                    transform: scale(0.95);
+                }
 
                 .lock-icon {
                     font-size: .6rem;
@@ -273,34 +279,5 @@ onUnmounted(() => {
     }
 }
 
-.more-video {
-    margin: 0 auto;
-    margin-top: .59rem;
-    margin-bottom: .77rem;
-    width: 3.52rem;
-    height: .61rem;
-    border-radius: .48rem;
-    border: 1px solid #EB57C8;
-    text-align: center;
-    line-height: .61rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
 
-    &:hover {
-        background: #EB57C8;
-        color: white;
-    }
-
-    .more-video-title {
-        font-weight: 400;
-        font-size: .29rem;
-        color: #EB57C8;
-        font-family: 'PingFang', 'PingFang SC', sans-serif;
-        transition: color 0.2s ease;
-    }
-
-    &:hover .more-video-title {
-        color: white;
-    }
-}
 </style>

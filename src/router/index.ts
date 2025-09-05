@@ -89,6 +89,30 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: '公告测试'
     }
+  },
+  {
+    path: '/browse-history',
+    name: 'BrowseHistory',
+    component: () => import('../pages/BrowseHistory.vue'),
+    meta: {
+      title: '浏览历史'
+    }
+  },
+  {
+    path: '/test-browse-history',
+    name: 'TestBrowseHistory',
+    component: () => import('../pages/TestBrowseHistory.vue'),
+    meta: {
+      title: '测试浏览历史'
+    }
+  },
+  {
+    path: '/article-detail',
+    name: 'ArticleDetail',
+    component: () => import('../pages/ArticleDetail.vue'),
+    meta: {
+      title: '文章详情'
+    }
   }
 ]
 
